@@ -66,6 +66,6 @@ export class FinalCountyComponent implements OnInit {
       };
       return obj;
     });
-    return transformed;
+    return transformed.filter((x: any) => x.county !== 'NA');
   }
 }
