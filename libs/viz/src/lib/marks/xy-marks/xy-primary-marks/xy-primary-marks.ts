@@ -2,10 +2,10 @@ import { Directive, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import {
-  XyChartComponent,
   XyChartScales,
   XyContentScale,
-} from '../../../charts/xy-chart/xy-chart.component';
+} from '../../../charts/xy-chart/xy-chart-scales.service';
+import { XyChartComponent } from '../../../charts/xy-chart/xy-chart.component';
 import { DataMarksOptions } from '../../config/marks-options';
 import { PrimaryMarks } from '../../primary-marks/primary-marks';
 import { XyMarks } from '../xy-marks';

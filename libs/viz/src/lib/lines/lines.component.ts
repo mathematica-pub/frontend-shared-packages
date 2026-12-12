@@ -11,10 +11,8 @@ import { area, line, map, select, Transition } from 'd3';
 import { Selection } from 'd3-selection';
 import { BehaviorSubject, filter } from 'rxjs';
 import { ChartComponent } from '../charts/chart/chart.component';
-import {
-  XyChartComponent,
-  XyChartScales,
-} from '../charts/xy-chart/xy-chart.component';
+import { XyChartScales } from '../charts/xy-chart/xy-chart-scales.service';
+import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { GenericScale } from '../core';
 import { ValueUtilities } from '../core/utilities/values';
 import { VIC_PRIMARY_MARKS } from '../marks/primary-marks/primary-marks';

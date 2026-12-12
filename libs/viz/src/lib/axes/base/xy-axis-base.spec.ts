@@ -1,7 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ChartLayoutService, XyChartComponent } from 'vizmarks';
+import {
+  ChartLayoutService,
+  XyChartComponent,
+  XyChartScalesService,
+} from 'vizmarks';
 import { XyAxisStub } from '../../testing/stubs/xy-axis.stub';
 import { Ticks } from '../ticks/ticks';
 import { VicXOrdinalAxisConfigBuilder } from '../x-ordinal/x-ordinal-axis-builder';
@@ -22,6 +26,7 @@ describe('the XyAxis abstract class', () => {
         XyAxisStub,
         XyChartComponent,
         ChartLayoutService,
+        XyChartScalesService,
         { provide: ElementRef, useValue: mockElementRef },
       ],
     });

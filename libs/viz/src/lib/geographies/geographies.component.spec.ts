@@ -2,6 +2,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChartLayoutService } from '../charts/chart/chart-layout.service';
+import { MapChartScalesService } from '../charts/map-chart/map-chart-scales.service';
 import { MapChartComponent } from '../charts/map-chart/map-chart.component';
 import { VicGeographiesConfigBuilder } from './config/geographies-builder';
 import { GeographiesComponent } from './geographies.component';
@@ -16,7 +17,7 @@ describe('GeographiesComponent', () => {
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [GeographiesComponent],
-      providers: [MapChartComponent, ChartLayoutService],
+      providers: [MapChartComponent, ChartLayoutService, MapChartScalesService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GeographiesComponent);

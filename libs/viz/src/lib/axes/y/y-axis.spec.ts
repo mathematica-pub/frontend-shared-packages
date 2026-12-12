@@ -1,7 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ChartLayoutService, XyChartComponent } from 'vizmarks';
+import {
+  ChartLayoutService,
+  XyChartComponent,
+  XyChartScalesService,
+} from 'vizmarks';
 import { axisLeft, axisRight } from 'd3';
 import { YAxisStub } from '../../testing/stubs/y-axis.stub';
 import { QuantitativeTicks } from '../ticks/ticks';
@@ -22,6 +26,7 @@ describe('the YAxis mixin', () => {
         YAxisStub,
         XyChartComponent,
         ChartLayoutService,
+        XyChartScalesService,
         { provide: ElementRef, useValue: mockElementRef },
       ],
     });

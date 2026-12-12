@@ -18,18 +18,17 @@ describe('MapChartComponent', () => {
   });
 
   describe('updateAttributeProperties', () => {
-    it('calls next on updateAttributeProperties', () => {
-      spyOn((component as any).attributeProperties, 'next');
+    it('emits the new properties from attributeProperties$', () => {
+      const emitted: any[] = [];
+      component.attributeProperties$.subscribe((p) => emitted.push(p));
       component.updateAttributeProperties({
         scale: 'test scale',
         config: 'test config',
       } as any);
-      expect(
-        (component as any).attributeProperties.next
-      ).toHaveBeenCalledOnceWith({
-        scale: 'test scale',
-        config: 'test config',
-      });
+      expect(emitted).toEqual([
+        { scale: undefined, config: undefined },
+        { scale: 'test scale', config: 'test config' },
+      ]);
     });
   });
 });
