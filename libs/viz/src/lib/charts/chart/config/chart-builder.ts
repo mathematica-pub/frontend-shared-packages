@@ -42,11 +42,17 @@ export class VicChartConfigBuilder {
   }
 
   /**
-   * OPTIONAL. Explicitly sets the aspect ratio to use when scalingStrategy is 'responsive-width' and fixedHeight is false, or when scalingStrategy is 'viewbox'.
+   * OPTIONAL. Determines the aspect ratio (width / height) of the chart.
    *
-   * @param value - The aspect ratio (width / height) to use. If not called or called with null, a default value of 16/9 will be used. If maxWidth and maxHeight are set, aspect ratio will be derived from those values.
+   * If scaling strategy is 'responsive-width' or 'fixed', this value is used with maxWidth to set the height of the chart. Has no effect if maxHeight is set.
+   *
+   * If scaling strategy is 'viewbox', sets the aspect ratio of the viewBox, regardless of whether maxWidth or maxHeight are set.
+   *
+   * @param value - The aspect ratio (width / height) of the chart.
+   *
+   * If not called or called with `null`, a default value of 16/9 will be used.
    */
-  aspectRatio(value: number): this {
+  aspectRatio(value: number | null): this {
     this._aspectRatio = value;
     return this;
   }
@@ -93,13 +99,17 @@ export class VicChartConfigBuilder {
   }
 
   /**
-   * OPTIONAL. If scaling strategy is responsive-width or viewbox, sets the maximum width of the chart. In this case, this value is also used to determine the aspect ratio of the chart which will be maintained on resizing.
+   * OPTIONAL. Determines the maximum width of the chart, or its fixed width if scaling strategy is 'fixed'.
    *
-   * If scaling strategy is fixed, sets the fixed width of the chart.
+   * If scaling strategy is 'responsive-width' and maxHeight is set, this value is also used with maxHeight to determine the aspect ratio of the chart, which will be maintained on resizing unless fixedHeight is true.
    *
-   * @param value - The maximum width of the chart, in px. If chart size is static, the fixed width of the chart.
+   * If scaling strategy is 'viewbox', limits the width of the chart's container. The aspect ratio of the viewBox does not change.
    *
-   * If not called or called with `null`, a default value of 800 will be used.
+   * @param value - The maximum width of the chart, in px. If scaling strategy is 'fixed', the fixed width of the chart.
+   *
+   * If not called or called with `null`, a default value of 800 will be used if scaling strategy is 'responsive-width' or 'fixed'.
+   *
+   * If scaling strategy is 'viewbox', there is no default value, and the chart will fill the width of its parent.
    */
   maxWidth(value: number | null): this {
     this._width = value;
