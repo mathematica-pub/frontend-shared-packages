@@ -1,6 +1,7 @@
 /* eslint-disable  @typescript-eslint/no-explicit-any */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ChartLayoutService } from '../charts/chart/chart-layout.service';
 import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { VicLinesConfigBuilder } from './config/lines-builder';
 import { LinesComponent } from './lines.component';
@@ -13,7 +14,7 @@ describe('LinesComponent', () => {
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [LinesComponent],
-      providers: [XyChartComponent],
+      providers: [XyChartComponent, ChartLayoutService],
     }).compileComponents();
   });
 

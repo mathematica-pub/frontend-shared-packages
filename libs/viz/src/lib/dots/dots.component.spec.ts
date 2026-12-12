@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { XyChartComponent } from '../charts';
+import { ChartLayoutService, XyChartComponent } from '../charts';
 import { VicDotsConfigBuilder } from './config/dots-builder';
 import { DotsConfig } from './config/dots-config';
 import { DotsComponent } from './dots.component';
@@ -51,7 +51,7 @@ describe('DotsComponent', () => {
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [DotsComponent],
-      providers: [XyChartComponent],
+      providers: [XyChartComponent, ChartLayoutService],
     }).compileComponents();
   });
 

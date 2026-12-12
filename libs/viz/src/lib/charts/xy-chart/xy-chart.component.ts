@@ -10,6 +10,7 @@ import {
 import { BehaviorSubject, filter } from 'rxjs';
 import { GenericScale } from '../../core';
 import { Chart } from '../chart/chart';
+import { ChartLayoutService } from '../chart/chart-layout.service';
 import { ChartComponent } from '../chart/chart.component';
 import { CHART } from '../chart/chart.token';
 
@@ -46,7 +47,10 @@ export interface XyChartScales {
   templateUrl: '../chart/chart.component.html',
   styleUrls: ['../chart/chart.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: CHART, useExisting: ChartComponent }],
+  providers: [
+    { provide: CHART, useExisting: ChartComponent },
+    ChartLayoutService,
+  ],
   host: {
     class: 'vic-xy-chart',
   },
