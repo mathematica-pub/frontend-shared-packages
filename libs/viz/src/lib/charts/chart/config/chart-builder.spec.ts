@@ -62,4 +62,47 @@ describe('VicChartConfigBuilder', () => {
       expect(builder.getConfig().height).toBe(450);
     });
   });
+
+  describe('when a builder is reused after getConfig()', () => {
+    it('uses the default aspect ratio after aspectRatio(null)', () => {
+      builder.aspectRatio(2).getConfig();
+      const config = builder.aspectRatio(null).getConfig();
+      expect(config.height).toBe(450);
+      expect(config.aspectRatio).toBeCloseTo(16 / 9);
+    });
+
+    it('uses the default width and height after maxWidth(null)', () => {
+      builder.maxWidth(400).getConfig();
+      const config = builder.maxWidth(null).getConfig();
+      expect(config.width).toBe(800);
+      expect(config.height).toBe(450);
+    });
+
+    it('derives the height from a width that is set later', () => {
+      builder.getConfig();
+      expect(builder.maxWidth(400).getConfig().height).toBe(225);
+    });
+
+    it('does not carry a derived aspect ratio over to the viewBox', () => {
+      builder.maxWidth(400).maxHeight(300).getConfig();
+      const config = builder.scalingStrategy('viewbox').getConfig();
+      expect(config.viewBoxY).toBe(450);
+    });
+
+    (['fixed', 'responsive-width', 'viewbox'] as const).forEach((strategy) => {
+      it(`returns equal configs from consecutive calls for '${strategy}'`, () => {
+        spyOn(console, 'warn');
+        builder.scalingStrategy(strategy).maxWidth(400).minWidth(500);
+        expect(builder.getConfig()).toEqual(builder.getConfig());
+      });
+    });
+
+    it('does not store swapped widths', () => {
+      spyOn(console, 'warn');
+      builder.maxWidth(400).minWidth(500).getConfig();
+      const config = builder.minWidth(100).getConfig();
+      expect(config.width).toBe(400);
+      expect(config.minWidth).toBe(100);
+    });
+  });
 });

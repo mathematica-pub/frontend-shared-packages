@@ -125,7 +125,12 @@ describe('ChartComponent applies correct SVG attributes/styles by scalingStrateg
   });
 
   it('applies viewbox scaling with a viewBox attribute', () => {
-    mountWithStrategy(baseConfig.scalingStrategy('viewbox').getConfig());
+    mountWithStrategy(
+      baseConfig
+        .scalingStrategy('viewbox')
+        .aspectRatio(testWidth / testHeight)
+        .getConfig()
+    );
     const vbHeight = CHART_SIZE.viewBoxWidth / (testWidth / testHeight);
     cy.get('svg')
       .should(

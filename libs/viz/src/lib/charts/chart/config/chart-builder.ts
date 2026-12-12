@@ -147,48 +147,58 @@ export class VicChartConfigBuilder {
   }
 
   getConfig(): ChartConfig {
-    this.validateBuilder();
+    const { aspectRatio, height, minWidth, width } = this.getResolvedSizing();
 
     return new ChartConfig({
-      aspectRatio: this._aspectRatio,
-      height: this._height,
+      aspectRatio,
+      height,
       isFixedHeight: this._fixedHeight,
       margin: this._margin,
-      minWidth: this._minWidth,
+      minWidth,
       scalingStrategy: this._scalingStrategy,
       transitionDuration: this._transitionDuration,
-      width: this._width,
+      width,
       viewBoxX: CHART_SIZE.viewBoxWidth,
       viewBoxY:
         CHART_SIZE.viewBoxWidth / (this._aspectRatio ?? CHART_SIZE.aspectRatio),
     });
   }
 
-  private validateBuilder(): void {
-    if (this._width === undefined || this._width === null) {
-      this._width =
-        this._scalingStrategy === 'viewbox' ? null : CHART_SIZE.scaledWidth;
+  /**
+   * Applies defaults to, and derives missing values from, the sizes set by the user.
+   *
+   * Does not change the builder, so that calculated values cannot affect later calls to getConfig.
+   */
+  private getResolvedSizing(): Pick<
+    ChartConfig,
+    'aspectRatio' | 'height' | 'minWidth' | 'width'
+  > {
+    if (this._scalingStrategy === 'viewbox') {
+      return {
+        aspectRatio: this._aspectRatio,
+        height: this._height ?? null,
+        minWidth: this._minWidth ?? null,
+        width: this._width ?? null,
+      };
     }
-    if (this._height === undefined || this._height === null) {
-      this._height =
-        this._scalingStrategy === 'viewbox'
-          ? null
-          : this._width / (this._aspectRatio ?? CHART_SIZE.aspectRatio);
-    }
-    if (this._minWidth === undefined || this._minWidth === null) {
-      this._minWidth =
-        this._scalingStrategy === 'viewbox' ? null : CHART_SIZE.minWidth;
-    }
-    if (this._scalingStrategy !== 'viewbox' && this._minWidth > this._width) {
-      const [oldMin, oldWidth] = [this._minWidth, this._width];
-      this._minWidth = oldWidth;
-      this._width = oldMin;
+
+    let width = this._width ?? CHART_SIZE.scaledWidth;
+    let minWidth = this._minWidth ?? CHART_SIZE.minWidth;
+    const height =
+      this._height ?? width / (this._aspectRatio ?? CHART_SIZE.aspectRatio);
+
+    if (minWidth > width) {
       console.warn(
-        `[vic-chart] The configured minWidth (${oldMin}px) cannot be larger than the configured width (${oldWidth}px). The values have been swapped.`
+        `[vic-chart] The configured minWidth (${minWidth}px) cannot be larger than the configured width (${width}px). The values have been swapped.`
       );
+      [minWidth, width] = [width, minWidth];
     }
-    if (this._scalingStrategy === 'responsive-width' && !this._fixedHeight) {
-      this._aspectRatio = this._width / this._height;
-    }
+
+    const aspectRatio =
+      this._scalingStrategy === 'responsive-width' && !this._fixedHeight
+        ? width / height
+        : this._aspectRatio;
+
+    return { aspectRatio, height, minWidth, width };
   }
 }
