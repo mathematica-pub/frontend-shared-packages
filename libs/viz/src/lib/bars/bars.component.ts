@@ -11,10 +11,8 @@ import { select, Transition } from 'd3';
 import { Selection } from 'd3-selection';
 import { BehaviorSubject, filter } from 'rxjs';
 import { ChartComponent } from '../charts/chart/chart.component';
-import {
-  XyChartComponent,
-  XyChartScales,
-} from '../charts/xy-chart/xy-chart.component';
+import { XyChartScales } from '../charts/xy-chart/xy-chart-scales.service';
+import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { GenericScale } from '../core';
 import { DataValue } from '../core/types/values';
 import { ColorUtilities } from '../core/utilities/colors';

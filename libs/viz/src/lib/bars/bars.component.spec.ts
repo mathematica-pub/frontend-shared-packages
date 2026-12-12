@@ -2,6 +2,7 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChartLayoutService } from '../charts/chart/chart-layout.service';
+import { XyChartScalesService } from '../charts/xy-chart/xy-chart-scales.service';
 import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { ColorUtilities } from '../core/utilities/colors';
 import { FillUtilities } from '../core/utilities/fill-utilities';
@@ -59,7 +60,7 @@ describe('BarsComponent', () => {
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [BarsComponent],
-      providers: [XyChartComponent, ChartLayoutService],
+      providers: [XyChartComponent, ChartLayoutService, XyChartScalesService],
     }).compileComponents();
   });
 

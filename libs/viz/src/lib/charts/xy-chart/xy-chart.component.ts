@@ -1,29 +1,17 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
   inject,
-  NgZone,
   OnInit,
 } from '@angular/core';
-import { BehaviorSubject, filter } from 'rxjs';
-import { GenericScale } from '../../core';
+import { Observable } from 'rxjs';
 import { Chart } from '../chart/chart';
 import { ChartLayoutService } from '../chart/chart-layout.service';
 import { ChartComponent } from '../chart/chart.component';
 import { CHART } from '../chart/chart.token';
+import { XyChartScales, XyChartScalesService } from './xy-chart-scales.service';
 
-export enum XyContentScale {
-  x = 'x',
-  y = 'y',
-}
-
-export interface XyChartScales {
-  [XyContentScale.x]: GenericScale<any, any>;
-  [XyContentScale.y]: GenericScale<any, any>;
-  useTransition: boolean;
-}
 /**
  * A `Chart` component to be used with `PrimaryMarks` components that have X and Y axes, such as `Bars` and `Lines`.
  *
@@ -50,6 +38,7 @@ export interface XyChartScales {
   providers: [
     { provide: CHART, useExisting: ChartComponent },
     ChartLayoutService,
+    XyChartScalesService,
   ],
   host: {
     class: 'vic-xy-chart',
@@ -57,13 +46,11 @@ export interface XyChartScales {
   imports: [CommonModule],
 })
 export class XyChartComponent extends ChartComponent implements Chart, OnInit {
-  private scales: BehaviorSubject<XyChartScales> = new BehaviorSubject(null);
-  scales$ = this.scales.asObservable().pipe(filter((scales) => !!scales));
-  protected zone = inject(NgZone);
+  protected readonly chartScales = inject(XyChartScalesService);
+
+  scales$: Observable<XyChartScales> = this.chartScales.scales$;
 
   updateScales(scales: Partial<XyChartScales>): void {
-    this.zone.run(() => {
-      this.scales.next({ ...this.scales.value, ...scales });
-    });
+    this.chartScales.updateScales(scales);
   }
 }

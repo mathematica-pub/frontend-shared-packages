@@ -1,16 +1,14 @@
 import { CommonModule } from '@angular/common';
-import {
-  Component,
-  inject,
-  NgZone,
-  ChangeDetectionStrategy,
-} from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
-import { VicAttributeDataDimensionConfig } from '../../geographies/config/layers/attribute-data-layer/dimensions/attribute-data-bin-types';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Observable } from 'rxjs';
 import { Chart } from '../chart/chart';
 import { ChartLayoutService } from '../chart/chart-layout.service';
 import { ChartComponent } from '../chart/chart.component';
 import { CHART } from '../chart/chart.token';
+import {
+  MapChartAttributeProperties,
+  MapChartScalesService,
+} from './map-chart-scales.service';
 
 /**
  * A `Chart` component to be used with a `Geographies` `PrimaryMarks` component.
@@ -40,6 +38,7 @@ import { CHART } from '../chart/chart.token';
   providers: [
     { provide: CHART, useExisting: ChartComponent },
     ChartLayoutService,
+    MapChartScalesService,
   ],
   host: {
     class: 'vic-map-chart',
@@ -47,25 +46,22 @@ import { CHART } from '../chart/chart.token';
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule],
 })
-export class MapChartComponent<Datum> extends ChartComponent implements Chart {
-  private attributeProperties: BehaviorSubject<{
-    config: VicAttributeDataDimensionConfig<Datum>;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    scale: any;
-  }> = new BehaviorSubject({ config: undefined, scale: undefined });
-  attributeProperties$ = this.attributeProperties.asObservable();
-  protected zone = inject(NgZone);
+// The explicit variance keeps `inject(MapChartComponent)` inferring `MapChartComponent<any>`
+//  rather than `<unknown>`, which the marks that inject this component rely on.
+export class MapChartComponent<in out Datum>
+  extends ChartComponent
+  implements Chart
+{
+  protected readonly chartScales = inject<MapChartScalesService<Datum>>(
+    MapChartScalesService
+  );
 
-  updateAttributeProperties(properties: {
-    config: VicAttributeDataDimensionConfig<Datum>;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    scale: any;
-  }): void {
-    this.zone.run(() => {
-      this.attributeProperties.next({
-        config: properties.config,
-        scale: properties.scale,
-      });
-    });
+  attributeProperties$: Observable<MapChartAttributeProperties<Datum>> =
+    this.chartScales.attributeProperties$;
+
+  updateAttributeProperties(
+    properties: MapChartAttributeProperties<Datum>
+  ): void {
+    this.chartScales.updateAttributeProperties(properties);
   }
 }

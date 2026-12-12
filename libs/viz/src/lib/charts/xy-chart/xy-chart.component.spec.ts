@@ -18,17 +18,15 @@ describe('XyChartComponent', () => {
   });
 
   describe('updateScales', () => {
-    beforeEach(() => {
-      (component as any).scales.next({ x: 1, y: 2, categorical: 3 } as any);
-    });
-    it('calls next on scales', () => {
-      spyOn((component as any).scales, 'next');
+    it('merges the update into the current scales and emits from scales$', () => {
+      const emitted: any[] = [];
+      component.scales$.subscribe((scales) => emitted.push(scales));
+      component.updateScales({ x: 1, y: 2, categorical: 3 } as any);
       component.updateScales({ x: 4 } as any);
-      expect((component as any).scales.next).toHaveBeenCalledOnceWith({
-        x: 4,
-        y: 2,
-        categorical: 3,
-      } as any);
+      expect(emitted).toEqual([
+        { x: 1, y: 2, categorical: 3 },
+        { x: 4, y: 2, categorical: 3 },
+      ]);
     });
   });
 });
