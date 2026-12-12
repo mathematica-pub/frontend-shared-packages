@@ -38,6 +38,7 @@ export class VicChartConfigBuilder {
 
   constructor() {
     safeAssign(this, DEFAULT);
+    this._margin = { ...DEFAULT._margin };
   }
 
   /**
@@ -73,16 +74,14 @@ export class VicChartConfigBuilder {
       left: number;
     } | null
   ): this {
-    if (value === null) {
-      value = DEFAULT._margin;
-      return this;
-    }
-    this._margin = value;
+    this._margin = value === null ? { ...DEFAULT._margin } : value;
     return this;
   }
 
   /**
-   * OPTIONAL. If scaling strategy is 'responsive-width' or 'viewbox', determines the maximum height of the chart. This will override any provided aspect ratio.
+   * OPTIONAL. If scaling strategy is 'responsive-width', determines the maximum height of the chart. This will override any provided aspect ratio.
+   *
+   * If scaling strategy is 'viewbox', limits the height of the chart's container. The aspect ratio of the viewBox does not change, so if the limit is reached, the chart is scaled down and centered within the width of the container.
    *
    * If scaling strategy is 'fixed', sets the fixed height of the chart.
    *
@@ -108,7 +107,11 @@ export class VicChartConfigBuilder {
   }
 
   /**
-   * OPTIONAL. If scaling strategy is responsive-width or viewbox, sets the minimum width of the chart. Has no effect if scaling strategy is fixed.
+   * OPTIONAL. If scaling strategy is responsive-width or viewbox, sets the minimum width of the chart.
+   *
+   * If scaling strategy is fixed, sets the minimum width of the chart's container, but not of the svg, whose width is set by maxWidth.
+   *
+   * If scaling strategy is responsive-width or fixed and this value is larger than maxWidth, the two values are swapped.
    *
    * @param value - The minimum width of the chart, in px. If not called or called with `null`, a default value of 320 will be used.
    */
@@ -135,14 +138,11 @@ export class VicChartConfigBuilder {
   /**
    * OPTIONAL. A time duration for all transitions in the chart, in ms.
    *
-   * @@param value - The time duration for all transitions in the chart, in ms. If not called or called with null, a default value of 250 will be used.
+   * @param value - The time duration for all transitions in the chart, in ms. If not called or called with null, a default value of 250 will be used.
    */
   transitionDuration(value: number | null): this {
-    if (value === null) {
-      value = DEFAULT._transitionDuration;
-      return this;
-    }
-    this._transitionDuration = value;
+    this._transitionDuration =
+      value === null ? DEFAULT._transitionDuration : value;
     return this;
   }
 
