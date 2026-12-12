@@ -105,4 +105,33 @@ describe('VicChartConfigBuilder', () => {
       expect(config.minWidth).toBe(100);
     });
   });
+
+  describe('minWidth()', () => {
+    it("does not apply a default under 'fixed'", () => {
+      const warn = spyOn(console, 'warn');
+      const config = builder.scalingStrategy('fixed').maxWidth(200).getConfig();
+      expect(config.width).toBe(200);
+      expect(config.minWidth).toBeNull();
+      expect(warn).not.toHaveBeenCalled();
+    });
+
+    it("does not apply a default under 'viewbox'", () => {
+      const config = builder.scalingStrategy('viewbox').getConfig();
+      expect(config.minWidth).toBeNull();
+    });
+
+    (['fixed', 'responsive-width'] as const).forEach((strategy) => {
+      it(`swaps a minWidth that is larger than maxWidth and warns under '${strategy}'`, () => {
+        const warn = spyOn(console, 'warn');
+        const config = builder
+          .scalingStrategy(strategy)
+          .maxWidth(200)
+          .minWidth(300)
+          .getConfig();
+        expect(config.width).toBe(300);
+        expect(config.minWidth).toBe(200);
+        expect(warn).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
 });

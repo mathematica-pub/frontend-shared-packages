@@ -76,6 +76,16 @@ describe('ChartComponent applies correct SVG attributes/styles by scalingStrateg
       .and('not.have.attr', 'viewBox');
   });
 
+  it('applies fixed scaling with a width smaller than the default minimum width', () => {
+    const config = new VicChartConfigBuilder()
+      .scalingStrategy('fixed')
+      .maxWidth(200)
+      .getConfig();
+    mountWithStrategy(config);
+    cy.get('svg').should('have.css', 'width', '200px');
+    cy.get('.vic-chart-container').should('have.css', 'width', '200px');
+  });
+
   it('applies responsive-width scaling with dynamic width and aspect-ratio-derived height', () => {
     mountWithStrategy(
       baseConfig.scalingStrategy('responsive-width').maxHeight(null).getConfig()
