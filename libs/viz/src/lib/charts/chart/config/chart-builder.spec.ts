@@ -115,6 +115,16 @@ describe('VicChartConfigBuilder', () => {
       expect(warn).not.toHaveBeenCalled();
     });
 
+    it("limits the default to maxWidth under 'responsive-width'", () => {
+      const warn = spyOn(console, 'warn');
+      const config = builder.maxWidth(200).getConfig();
+      expect(config.width).toBe(200);
+      expect(config.minWidth).toBe(200);
+      expect(config.height).toBe(112.5);
+      expect(config.aspectRatio).toBeCloseTo(16 / 9);
+      expect(warn).not.toHaveBeenCalled();
+    });
+
     it("does not apply a default under 'viewbox'", () => {
       const config = builder.scalingStrategy('viewbox').getConfig();
       expect(config.minWidth).toBeNull();

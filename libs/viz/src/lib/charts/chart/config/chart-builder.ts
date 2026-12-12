@@ -123,7 +123,7 @@ export class VicChartConfigBuilder {
    *
    * If scaling strategy is responsive-width or fixed and this value is larger than maxWidth, the two values are swapped.
    *
-   * @param value - The minimum width of the chart, in px. If not called or called with `null`, a default value of 320 will be used if scaling strategy is responsive-width.
+   * @param value - The minimum width of the chart, in px. If not called or called with `null`, a default value of 320, or the value of maxWidth if it is smaller than 320, will be used if scaling strategy is responsive-width.
    *
    * If scaling strategy is fixed or viewbox, there is no default value, and no minimum width will be set.
    */
@@ -198,7 +198,7 @@ export class VicChartConfigBuilder {
     let minWidth =
       this._minWidth ??
       (this._scalingStrategy === 'responsive-width'
-        ? CHART_SIZE.minWidth
+        ? Math.min(CHART_SIZE.minWidth, width)
         : null);
     const height =
       this._height ?? width / (this._aspectRatio ?? CHART_SIZE.aspectRatio);
