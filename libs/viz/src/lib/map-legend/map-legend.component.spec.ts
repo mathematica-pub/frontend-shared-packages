@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ChartLayoutService } from '../charts/chart/chart-layout.service';
 import { MapChartComponent } from '../charts/map-chart/map-chart.component';
 
 import { MapLegendComponent } from './map-legend.component';
@@ -11,7 +12,7 @@ describe('MapLegendComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [MapLegendComponent],
-      providers: [MapChartComponent],
+      providers: [MapChartComponent, ChartLayoutService],
     }).compileComponents();
   });
 

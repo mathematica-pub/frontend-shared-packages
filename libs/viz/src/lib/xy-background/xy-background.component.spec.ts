@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ChartLayoutService } from '../charts/chart/chart-layout.service';
 import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { XyBackgroundComponent } from './xy-background.component';
 
@@ -9,7 +10,7 @@ describe('XyBackgroundComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [XyBackgroundComponent],
-      providers: [XyChartComponent],
+      providers: [XyChartComponent, ChartLayoutService],
     }).compileComponents();
   });
 

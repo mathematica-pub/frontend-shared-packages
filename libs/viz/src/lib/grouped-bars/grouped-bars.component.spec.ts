@@ -1,5 +1,6 @@
 /* eslint-disable  @typescript-eslint/no-explicit-any */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ChartLayoutService } from '../charts/chart/chart-layout.service';
 import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { GroupedBarsComponent } from './grouped-bars.component';
 
@@ -10,7 +11,7 @@ describe('GroupedBarsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [GroupedBarsComponent],
-      providers: [XyChartComponent],
+      providers: [XyChartComponent, ChartLayoutService],
     }).compileComponents();
   });
 

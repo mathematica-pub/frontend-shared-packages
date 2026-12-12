@@ -8,6 +8,7 @@ import {
 import { BehaviorSubject } from 'rxjs';
 import { VicAttributeDataDimensionConfig } from '../../geographies/config/layers/attribute-data-layer/dimensions/attribute-data-bin-types';
 import { Chart } from '../chart/chart';
+import { ChartLayoutService } from '../chart/chart-layout.service';
 import { ChartComponent } from '../chart/chart.component';
 import { CHART } from '../chart/chart.token';
 
@@ -36,7 +37,10 @@ import { CHART } from '../chart/chart.token';
   selector: 'vic-map-chart',
   templateUrl: '../chart/chart.component.html',
   styleUrls: ['../chart/chart.component.scss'],
-  providers: [{ provide: CHART, useExisting: ChartComponent }],
+  providers: [
+    { provide: CHART, useExisting: ChartComponent },
+    ChartLayoutService,
+  ],
   host: {
     class: 'vic-map-chart',
   },

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ChartLayoutService } from '../charts/chart/chart-layout.service';
 import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { VicStackedAreaConfigBuilder } from './config/stacked-area-builder';
 import { StackedAreaComponent } from './stacked-area.component';
@@ -13,7 +14,7 @@ describe('StackedAreaComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [StackedAreaComponent],
-      providers: [XyChartComponent],
+      providers: [XyChartComponent, ChartLayoutService],
     }).compileComponents();
   });
 
