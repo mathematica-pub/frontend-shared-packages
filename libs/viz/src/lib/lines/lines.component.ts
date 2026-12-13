@@ -9,10 +9,11 @@ import {
 import { area, line, map, select, Transition } from 'd3';
 import { Selection } from 'd3-selection';
 import { BehaviorSubject, filter } from 'rxjs';
-import { XyChartScales } from '../charts/xy-chart/xy-chart-scales.service';
 import { GenericScale } from '../core';
+import { ContinuousValue } from '../core/types/values';
 import { ValueUtilities } from '../core/utilities/values';
 import { VIC_PRIMARY_MARKS } from '../marks/primary-marks/primary-marks';
+import { XyMarkScales } from '../marks/xy-marks/xy-marks';
 import { VicXyPrimaryMarks } from '../marks/xy-marks/xy-primary-marks/xy-primary-marks';
 import { LinesConfig, LinesMarkerDatum } from './config/lines-config';
 import { LinesInteractionOutput } from './events/lines-interaction-output';
@@ -83,7 +84,10 @@ export class LinesComponent<Datum> extends VicXyPrimaryMarks<
   markers: BehaviorSubject<MarkerSelection> = new BehaviorSubject(null);
   markers$ = this.markers.asObservable().pipe(filter((d) => !!d));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  override scales: { color: GenericScale<any, any> } & XyChartScales = {
+  override scales: { color: GenericScale<any, any> } & XyMarkScales<
+    ContinuousValue,
+    number
+  > = {
     x: undefined,
     y: undefined,
     color: undefined,
@@ -106,10 +110,8 @@ export class LinesComponent<Datum> extends VicXyPrimaryMarks<
     const y = this.config.y.getScaleFromRange(this.ranges.y);
     this.scales.color = this.config.stroke.color.getScale();
     this.chartScales.updateScales({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      x: x as unknown as GenericScale<any, any>,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      y: y as unknown as GenericScale<any, any>,
+      x,
+      y,
       useTransition,
     });
   }

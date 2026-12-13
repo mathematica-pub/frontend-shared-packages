@@ -9,14 +9,15 @@ import {
 import { select, Transition } from 'd3';
 import { Selection } from 'd3-selection';
 import { BehaviorSubject, filter } from 'rxjs';
-import { XyChartScales } from '../charts/xy-chart/xy-chart-scales.service';
 import { GenericScale } from '../core';
+import { getBandwidth, PositionScale } from '../core/types/scale';
 import { DataValue } from '../core/types/values';
 import { ColorUtilities } from '../core/utilities/colors';
 import { FillUtilities } from '../core/utilities/fill-utilities';
 import { isNumber } from '../core/utilities/type-guards';
 import { ValueUtilities } from '../core/utilities/values';
 import { VIC_PRIMARY_MARKS } from '../marks/primary-marks/primary-marks';
+import { XyMarkScales } from '../marks/xy-marks/xy-marks';
 import { VicXyPrimaryMarks } from '../marks/xy-marks/xy-primary-marks/xy-primary-marks';
 import { BarsConfig } from './config/bars-config';
 
@@ -89,7 +90,10 @@ export class BarsComponent<
   labels: BehaviorSubject<BarLabelSelection> = new BehaviorSubject(null);
   labels$ = this.bars.asObservable().pipe(filter((s) => !!s));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  override scales: { color: GenericScale<any, any> } & XyChartScales = {
+  override scales: { color: GenericScale<any, any> } & XyMarkScales<
+    TOrdinalValue | number,
+    TOrdinalValue | number
+  > = {
     x: undefined,
     y: undefined,
     color: undefined,
@@ -106,6 +110,18 @@ export class BarsComponent<
     };
   }
 
+  protected get ordinalScale(): PositionScale<TOrdinalValue> {
+    return this.scales[
+      this.config.dimensions.ordinal
+    ] as PositionScale<TOrdinalValue>;
+  }
+
+  protected get quantitativeScale(): PositionScale<number> {
+    return this.scales[
+      this.config.dimensions.quantitative
+    ] as PositionScale<number>;
+  }
+
   setChartScalesFromRanges(useTransition: boolean): void {
     const x = this.config[this.config.dimensions.x].getScaleFromRange(
       this.ranges.x
@@ -115,10 +131,8 @@ export class BarsComponent<
     );
     this.scales.color = this.config.color.getScale();
     this.chartScales.updateScales({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      x: x as unknown as GenericScale<any, any>,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      y: y as unknown as GenericScale<any, any>,
+      x,
+      y,
       useTransition,
     });
   }
@@ -316,21 +330,21 @@ export class BarsComponent<
   }
 
   getBarXOrdinal(d: BarDatum<TOrdinalValue>): number {
-    return this.scales.x(d.ordinal);
+    return this.ordinalScale(d.ordinal);
   }
 
   getBarXQuantitative(d: BarDatum<TOrdinalValue>): number {
     if (this.isZeroOrNonNumeric(d.quantitative)) {
       const origin = this.getBarQuantitativeOrigin();
-      return this.scales.x(origin);
+      return this.quantitativeScale(origin);
     } else if (d.quantitative < 0) {
       if (this.config.quantitative.domainIncludesZero) {
-        return this.scales.x(d.quantitative);
+        return this.quantitativeScale(d.quantitative);
       }
-      return this.scales.x(this.getQuantitativeDomainFromScale()[1]);
+      return this.quantitativeScale(this.getQuantitativeDomainFromScale()[1]);
     }
     const origin = this.getBarQuantitativeOrigin();
-    return this.scales.x(origin);
+    return this.quantitativeScale(origin);
   }
 
   getBarY(d: BarDatum<TOrdinalValue>): number {
@@ -341,24 +355,24 @@ export class BarsComponent<
   }
 
   getBarYOrdinal(d: BarDatum<TOrdinalValue>): number {
-    return this.scales.y(d.ordinal);
+    return this.ordinalScale(d.ordinal);
   }
 
   getBarYQuantitative(d: BarDatum<TOrdinalValue>): number {
     if (this.isZeroOrNonNumeric(d.quantitative)) {
       const origin = this.getBarQuantitativeOrigin();
-      return this.scales.y(origin);
+      return this.quantitativeScale(origin);
     } else if (d.quantitative < 0) {
       if (this.config.quantitative.domainIncludesZero) {
-        return this.scales.y(0);
+        return this.quantitativeScale(0);
       }
-      return this.scales.y(this.getQuantitativeDomainFromScale()[1]);
+      return this.quantitativeScale(this.getQuantitativeDomainFromScale()[1]);
     }
-    return this.scales.y(d.quantitative);
+    return this.quantitativeScale(d.quantitative);
   }
 
   getQuantitativeDomainFromScale(): number[] {
-    return this.scales[this.config.dimensions.quantitative].domain();
+    return this.quantitativeScale.domain();
   }
 
   getBarWidth(d: BarDatum<TOrdinalValue>): number {
@@ -369,8 +383,7 @@ export class BarsComponent<
   }
 
   getBarWidthOrdinal(): number {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (this.scales.x as any).bandwidth();
+    return getBandwidth(this.scales.x);
   }
 
   getBarHeight(d: BarDatum<TOrdinalValue>): number {
@@ -381,26 +394,29 @@ export class BarsComponent<
   }
 
   getBarHeightOrdinal(): number {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (this.scales.y as any).bandwidth();
+    return getBandwidth(this.scales.y);
   }
 
   getBackgroundTransform(d: BarDatum<TOrdinalValue>): string | null {
     if (this.config.dimensions.quantitativeDimension === 'width') {
-      const range = this.scales.x.range();
+      const range = this.quantitativeScale.range();
       const offsetFromLeft =
-        d.quantitative < 0 ? this.scales.x(d.quantitative) : this.scales.x(0);
+        d.quantitative < 0
+          ? this.quantitativeScale(d.quantitative)
+          : this.quantitativeScale(0);
       return `translate(${range[0] - offsetFromLeft},0)`;
     }
-    const range = this.scales.y.range();
+    const range = this.quantitativeScale.range();
     const offsetFromBottom =
-      d.quantitative < 0 ? this.scales.y(0) : this.scales.y(d.quantitative);
+      d.quantitative < 0
+        ? this.quantitativeScale(0)
+        : this.quantitativeScale(d.quantitative);
     return `translate(0,${range[1] - offsetFromBottom})`;
   }
 
   getBackgroundWidth(): number {
     if (this.config.dimensions.quantitativeDimension === 'width') {
-      const range = this.scales.x.range();
+      const range = this.quantitativeScale.range();
       return range[1] - range[0];
     }
     return this.getBarWidthOrdinal();
@@ -408,7 +424,7 @@ export class BarsComponent<
 
   getBackgroundBarHeight(): number {
     if (this.config.dimensions.quantitativeDimension === 'height') {
-      const range = this.scales.y.range();
+      const range = this.quantitativeScale.range();
       return range[0] - range[1];
     } else {
       return this.getBarHeightOrdinal();
@@ -537,7 +553,7 @@ export class BarsComponent<
     const distanceToChartEdge = this.getBarToChartEdgeDistance(
       isPositiveValue,
       this.ranges[this.config.dimensions.quantitative],
-      this.scales[this.config.dimensions.quantitative](d.quantitative)
+      this.quantitativeScale(d.quantitative)
     );
 
     if (this.config.dimensions.isHorizontal) {

@@ -5,7 +5,9 @@ import {
   inject,
 } from '@angular/core';
 import { select, Selection, Transition } from 'd3';
-import { XyAuxMarks } from '../marks';
+import { PositionScale } from '../core/types/scale';
+import { DataValue } from '../core/types/values';
+import { XyAuxMarks, XyMarkScales } from '../marks';
 import { QuantitativeRulesConfig } from './config/quantitative-rules-config';
 
 type RulesSvgElements = 'g' | 'rule' | 'label';
@@ -22,6 +24,7 @@ type RulesSvgElements = 'g' | 'rule' | 'label';
 export class QuantitativeRulesComponent<
   Datum extends number | Date,
 > extends XyAuxMarks<Datum, QuantitativeRulesConfig<Datum>> {
+  override scales: XyMarkScales<Datum | DataValue, Datum | DataValue>;
   rulesGroups: Selection<SVGGElement, Datum, SVGGElement, unknown>;
   protected elRef = inject<ElementRef<SVGGElement>>(ElementRef);
 
@@ -31,6 +34,13 @@ export class QuantitativeRulesComponent<
       rule: this.config.marksClass + '-rule',
       label: this.config.marksClass + '-label',
     };
+  }
+
+  /** The scale that positions the rules, which crosses the direction in which they are drawn. */
+  protected get ruleScale(): PositionScale<Datum> {
+    return this.scales[
+      this.config.dimensions.isHorizontal ? 'y' : 'x'
+    ] as PositionScale<Datum>;
   }
 
   drawMarks(): void {
@@ -140,11 +150,7 @@ export class QuantitativeRulesComponent<
   // Intended to flag situations where both chart scales and the config are both updated
   // and one goes before the other.
   chartScalesMatchConfigOrientation(): boolean {
-    if (this.config.dimensions.isHorizontal) {
-      return this.config.data.every((d) => this.scales.y(d) !== undefined);
-    } else {
-      return this.config.data.every((d) => this.scales.x(d) !== undefined);
-    }
+    return this.config.data.every((d) => this.ruleScale(d) !== undefined);
   }
 
   getRuleTransform(d: Datum): string {
@@ -164,12 +170,12 @@ export class QuantitativeRulesComponent<
     if (this.config.dimensions.isHorizontal) {
       return this.scales.x.range()[0];
     }
-    return this.scales.x(d);
+    return this.ruleScale(d);
   }
 
   getYStart(d: Datum): number {
     if (this.config.dimensions.isHorizontal) {
-      return this.scales.y(d);
+      return this.ruleScale(d);
     }
     return this.scales.y.range()[1] - this.scales.y.range()[0];
   }
@@ -208,12 +214,12 @@ export class QuantitativeRulesComponent<
     if (this.config.dimensions.isHorizontal) {
       return this.scales.x.range()[1] - this.scales.x.range()[0];
     }
-    return this.scales.x(d);
+    return this.ruleScale(d);
   }
 
   getYEnd(d: Datum): number {
     if (this.config.dimensions.isHorizontal) {
-      return this.scales.y(d);
+      return this.ruleScale(d);
     }
     return this.scales.y.range()[1];
   }

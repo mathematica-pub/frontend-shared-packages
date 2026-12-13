@@ -1,6 +1,6 @@
 import { Directive, ElementRef, inject } from '@angular/core';
 import { select, Selection } from 'd3';
-import { GenericScale } from '../../core';
+import { getBandwidth, PositionScale } from '../../core';
 import { ContinuousValue, DataValue } from '../../core/types/values';
 import { XyAuxMarks } from '../../marks';
 import { SvgTextWrap } from '../../svg-text-wrap/svg-text-wrap';
@@ -10,7 +10,7 @@ import { XyAxisConfig } from './config/xy-axis-config';
 export type XyAxisScale = {
   useTransition: boolean;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  scale: GenericScale<any, any>;
+  scale: PositionScale<any>;
 };
 
 type AxisSvgElements = 'gridGroup' | 'gridLine' | 'label' | 'axisGroup';
@@ -176,7 +176,7 @@ export abstract class XyAxis<
 
     let wrapWidth: number;
     if (this.config.ticks.wrap.width === 'bandwidth') {
-      wrapWidth = this.scale.bandwidth();
+      wrapWidth = getBandwidth(this.scale);
     } else if (typeof this.config.ticks.wrap.width === 'function') {
       const chartWidth = this.scale.range()[1] - this.scale.range()[0];
       const numOfTicks = select(this.elRef.nativeElement)
