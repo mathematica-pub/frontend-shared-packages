@@ -1,11 +1,10 @@
-import { AsyncPipe, CommonModule } from '@angular/common';
 import {
   Component,
   Input,
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
+import { XyChartScalesService } from '../charts/xy-chart/xy-chart-scales.service';
 
 @Component({
   selector: '[vic-xy-background]',
@@ -15,10 +14,9 @@ import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
     class: 'vic-xy-background',
   },
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [AsyncPipe, CommonModule],
 })
 export class XyBackgroundComponent {
   @Input() color = 'whitesmoke';
 
-  public chart = inject(XyChartComponent);
+  protected readonly chartScales = inject(XyChartScalesService);
 }

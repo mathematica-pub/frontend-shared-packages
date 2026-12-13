@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Renderer2 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ChartLayoutService } from '../../charts/chart/chart-layout.service';
 import { EventType } from '../../events';
 import { LINES, LinesComponent } from '../lines.component';
 import { LinesEventsDirective } from './lines-events.directive';
@@ -28,7 +29,6 @@ describe('LinesEventsDirective', () => {
         useTransition: false,
       },
       ranges: { x: [0, 100], y: [100, 0] },
-      chart: { svgRef: { nativeElement: {} } },
       getTooltipData: () => ({
         positionX: 1,
         positionY: 2,
@@ -41,12 +41,24 @@ describe('LinesEventsDirective', () => {
     TestBed.configureTestingModule({
       providers: [
         LinesEventsDirective,
+        ChartLayoutService,
         Renderer2,
         { provide: LINES, useValue: linesStub },
       ],
     });
     directive = TestBed.inject(LinesEventsDirective);
     directive.lines = linesStub;
+  });
+
+  it("listens on the chart's svg element", () => {
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    TestBed.inject(ChartLayoutService).connectElements(
+      document.createElement('div'),
+      svg
+    );
+    let elements: Element[];
+    directive.getElements().subscribe((els) => (elements = els));
+    expect(elements).toEqual([svg]);
   });
 
   it('should return true if pointer is inside show tooltip radius', () => {

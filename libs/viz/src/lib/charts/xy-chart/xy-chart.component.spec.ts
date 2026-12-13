@@ -1,32 +1,36 @@
-/* eslint-disable  @typescript-eslint/no-explicit-any */
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ChartLayoutService } from '../chart/chart-layout.service';
+import { XyChartScalesService } from './xy-chart-scales.service';
 import { XyChartComponent } from './xy-chart.component';
 
+@Component({
+  selector: 'vic-test-two-charts',
+  template: `
+    <vic-xy-chart></vic-xy-chart>
+    <vic-xy-chart></vic-xy-chart>
+  `,
+  imports: [XyChartComponent],
+})
+class TwoChartsComponent {}
+
 describe('XyChartComponent', () => {
-  let component: XyChartComponent;
-  let fixture: ComponentFixture<XyChartComponent>;
-
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [XyChartComponent],
-    }).compileComponents();
+  it('gives each chart its own layout and scales services', () => {
+    const fixture = TestBed.createComponent(TwoChartsComponent);
+    fixture.detectChanges();
+    const [a, b] = fixture.debugElement
+      .queryAll(By.directive(XyChartComponent))
+      .map((chart) => chart.injector);
+    expect(a.get(ChartLayoutService)).not.toBe(b.get(ChartLayoutService));
+    expect(a.get(XyChartScalesService)).not.toBe(b.get(XyChartScalesService));
   });
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(XyChartComponent);
-    component = fixture.componentInstance;
-  });
-
-  describe('updateScales', () => {
-    it('merges the update into the current scales and emits from scales$', () => {
-      const emitted: any[] = [];
-      component.scales$.subscribe((scales) => emitted.push(scales));
-      component.updateScales({ x: 1, y: 2, categorical: 3 } as any);
-      component.updateScales({ x: 4 } as any);
-      expect(emitted).toEqual([
-        { x: 1, y: 2, categorical: 3 },
-        { x: 4, y: 2, categorical: 3 },
-      ]);
-    });
+  it('connects its svg element to the layout service', () => {
+    const fixture = TestBed.createComponent(XyChartComponent);
+    fixture.detectChanges();
+    expect(
+      fixture.debugElement.injector.get(ChartLayoutService).svgElement()
+    ).toBe(fixture.nativeElement.querySelector('svg'));
   });
 });

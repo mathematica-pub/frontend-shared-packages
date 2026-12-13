@@ -17,9 +17,8 @@ export interface XyChartScales {
 /**
  * Controls the x and y scales shared by an XY chart and any content projected into it.
  *
- * Provided at the chart component level. State is held in a signal; `scales$` is a
- *  synchronous view of that signal, which emits on subscription (once scales exist)
- *  and on every update.
+ * Provided at the chart component level. Primary marks create the scales from the chart's
+ *  ranges and set them with `updateScales`; anything else in the chart reads them.
  */
 @Injectable()
 export class XyChartScalesService {
@@ -33,7 +32,17 @@ export class XyChartScalesService {
   /** The current scales, or null before the first update. */
   readonly scales = this._scales.asReadonly();
 
-  // Updates are deliberately not de-duplicated: each one must trigger a redraw.
+  /**
+   * A synchronous view of `scales`, for marks and axes that must draw on each update.
+   *  Emits on subscription once scales exist, then on every update, including one that
+   *  changes nothing. Use `scales` for anything whose rendering depends only on the
+   *  current state.
+   *
+   * An effect on `scales` is not equivalent, because it would coalesce updates made in
+   *  one change detection pass. When a chart's size and its marks' config change together
+   *  there are two: one with `useTransition: false` for the new ranges, then one with
+   *  `useTransition: true` for the new data. Each needs its own draw.
+   */
   readonly scales$: Observable<XyChartScales> = this.stateChanged.pipe(
     map(() => untracked(this.scales)),
     filter((scales) => !!scales)
@@ -43,7 +52,14 @@ export class XyChartScalesService {
   updateScales(scales: Partial<XyChartScales>): void {
     this.ngZone.run(() => {
       this._scales.update((current) => ({ ...current, ...scales }));
-      this.stateChanged.next();
+      // Untracked so that an effect calling this does not depend on what subscribers read.
+      untracked(() => this.stateChanged.next());
     });
   }
 }
+
+/**
+ * The parts of `XyChartScalesService` that auxiliary marks read. Leaves out `updateScales`,
+ *  which only primary marks call.
+ */
+export type XyChartScalesReader = Omit<XyChartScalesService, 'updateScales'>;

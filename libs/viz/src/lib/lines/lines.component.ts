@@ -4,15 +4,12 @@ import {
   ElementRef,
   inject,
   InjectionToken,
-  NgZone,
   ViewEncapsulation,
 } from '@angular/core';
 import { area, line, map, select, Transition } from 'd3';
 import { Selection } from 'd3-selection';
 import { BehaviorSubject, filter } from 'rxjs';
-import { ChartComponent } from '../charts/chart/chart.component';
 import { XyChartScales } from '../charts/xy-chart/xy-chart-scales.service';
-import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { GenericScale } from '../core';
 import { ValueUtilities } from '../core/utilities/values';
 import { VIC_PRIMARY_MARKS } from '../marks/primary-marks/primary-marks';
@@ -61,7 +58,6 @@ export type MarkerSelection = Selection<
   providers: [
     { provide: VIC_PRIMARY_MARKS, useExisting: LinesComponent },
     { provide: LINES, useExisting: LinesComponent },
-    { provide: ChartComponent, useExisting: XyChartComponent },
   ],
   host: {
     '[class]': 'config.marksClass',
@@ -93,7 +89,6 @@ export class LinesComponent<Datum> extends VicXyPrimaryMarks<
     color: undefined,
     useTransition: undefined,
   };
-  private zone = inject(NgZone);
   protected elRef = inject<ElementRef<SVGGElement>>(ElementRef);
 
   get class(): Record<LinesSvgElements, string> {
@@ -110,14 +105,12 @@ export class LinesComponent<Datum> extends VicXyPrimaryMarks<
     const x = this.config.x.getScaleFromRange(this.ranges.x);
     const y = this.config.y.getScaleFromRange(this.ranges.y);
     this.scales.color = this.config.stroke.color.getScale();
-    this.zone.run(() => {
-      this.chart.updateScales({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        x: x as unknown as GenericScale<any, any>,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        y: y as unknown as GenericScale<any, any>,
-        useTransition,
-      });
+    this.chartScales.updateScales({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      x: x as unknown as GenericScale<any, any>,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      y: y as unknown as GenericScale<any, any>,
+      useTransition,
     });
   }
 
@@ -172,7 +165,7 @@ export class LinesComponent<Datum> extends VicXyPrimaryMarks<
   }
 
   drawLines(transitionDuration: number): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .duration(transitionDuration) as Transition<SVGSVGElement, any, any, any>;
@@ -229,7 +222,7 @@ export class LinesComponent<Datum> extends VicXyPrimaryMarks<
   }
 
   drawAreaFills(transitionDuration: number): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .duration(transitionDuration) as Transition<SVGSVGElement, any, any, any>;
@@ -290,7 +283,7 @@ export class LinesComponent<Datum> extends VicXyPrimaryMarks<
   }
 
   drawPointMarkers(transitionDuration: number): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .duration(transitionDuration) as Transition<SVGSVGElement, any, any, any>;
@@ -416,7 +409,7 @@ export class LinesComponent<Datum> extends VicXyPrimaryMarks<
         x: this.scales.x(this.config.x.values[datumIndex]),
         y: this.scales.y(this.config.y.values[datumIndex]),
       },
-      origin: this.chart.svgRef.nativeElement,
+      origin: this.layout.svgElement(),
     };
   }
 }

@@ -31,9 +31,6 @@ describe('StackedAreaEventsDirective', () => {
       },
       ranges: { x: [0, 100], y: [100, 0] },
       getTooltipData: () => ({ foo: 'bar' }),
-      chart: {
-        svgRef: { nativeElement: { getBBox: () => ({ height: 100 }) } },
-      },
     };
     TestBed.configureTestingModule({
       providers: [

@@ -5,8 +5,6 @@ import {
   inject,
 } from '@angular/core';
 import { select, Selection, Transition } from 'd3';
-import { ChartComponent } from '../charts/chart/chart.component';
-import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { XyAuxMarks } from '../marks';
 import { QuantitativeRulesConfig } from './config/quantitative-rules-config';
 
@@ -17,7 +15,6 @@ type RulesSvgElements = 'g' | 'rule' | 'label';
   template: '',
   styleUrl: './quantitative-rules.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  providers: [{ provide: ChartComponent, useExisting: XyChartComponent }],
   host: {
     '[class]': 'config.marksClass',
   },
@@ -47,7 +44,7 @@ export class QuantitativeRulesComponent<
   }
 
   drawRules(transitionDuration: number): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .duration(transitionDuration) as Transition<SVGSVGElement, any, any, any>;
@@ -102,7 +99,7 @@ export class QuantitativeRulesComponent<
   }
 
   drawLabels(transitionDuration: number): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .duration(transitionDuration) as Transition<SVGSVGElement, any, any, any>;

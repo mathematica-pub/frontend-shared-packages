@@ -1,11 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import {
-  ChartLayoutService,
-  XyChartComponent,
-  XyChartScalesService,
-} from '../charts';
+import { ChartLayoutService, XyChartScalesService } from '../charts';
 import { VicDotsConfigBuilder } from './config/dots-builder';
 import { DotsConfig } from './config/dots-config';
 import { DotsComponent } from './dots.component';
@@ -55,7 +51,7 @@ describe('DotsComponent', () => {
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [DotsComponent],
-      providers: [XyChartComponent, ChartLayoutService, XyChartScalesService],
+      providers: [ChartLayoutService, XyChartScalesService],
     }).compileComponents();
   });
 
@@ -70,9 +66,7 @@ describe('DotsComponent', () => {
         x: [1, 2],
         y: [3, 4],
       } as any;
-      component.chart = {
-        updateScales: jasmine.createSpy('updatesScales'),
-      } as any;
+      spyOn(TestBed.inject(XyChartScalesService), 'updateScales');
       component.config = getNewConfig(testData);
       spyOn(component.config.x, 'getScaleFromRange').and.returnValue(
         'xScale' as any
@@ -115,9 +109,11 @@ describe('DotsComponent', () => {
       component.setChartScalesFromRanges(false);
       expect(component.scales.radius).toEqual('radiusScale');
     });
-    it('calls chart.updateScales once', () => {
+    it('calls updateScales once', () => {
       component.setChartScalesFromRanges(false);
-      expect(component.chart.updateScales).toHaveBeenCalledOnceWith({
+      expect(
+        TestBed.inject(XyChartScalesService).updateScales
+      ).toHaveBeenCalledOnceWith({
         x: 'xScale' as any,
         y: 'yScale' as any,
         useTransition: false,

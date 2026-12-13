@@ -1,7 +1,7 @@
 import { Directive, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { MapChartComponent } from '../../../charts/map-chart/map-chart.component';
+import { MapChartScalesService } from '../../../charts/map-chart/map-chart-scales.service';
 import { VicAttributeDataDimensionConfig } from '../../../geographies/config/layers/attribute-data-layer/dimensions/attribute-data-bin-types';
 import { MarksConfig } from '../../config/marks-config';
 import { PrimaryMarks } from '../../primary-marks/primary-marks';
@@ -20,7 +20,9 @@ export abstract class MapPrimaryMarks<
   attributeDataConfig: VicAttributeDataDimensionConfig<Datum>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   attributeDataScale: any;
-  public override chart = inject(MapChartComponent);
+  protected readonly chartScales = inject<MapChartScalesService<Datum>>(
+    MapChartScalesService
+  );
 
   ngOnInit(): void {
     this.subscribeToRanges();
@@ -28,7 +30,7 @@ export abstract class MapPrimaryMarks<
   }
 
   subscribeToRanges(): void {
-    this.chart.ranges$
+    this.layout.ranges$
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         filter((ranges) => !!ranges)
@@ -41,11 +43,12 @@ export abstract class MapPrimaryMarks<
         } else {
           this.initFromConfig();
         }
+        this.changeDetectorRef.markForCheck();
       });
   }
 
   subscribeToAttributeDataProperties(): void {
-    this.chart.attributeProperties$
+    this.chartScales.attributeProperties$
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         filter((properties) => !!properties.scale && !!properties.config)
@@ -54,10 +57,11 @@ export abstract class MapPrimaryMarks<
         this.attributeDataConfig = properties.config;
         this.attributeDataScale = properties.scale;
         this.drawMarks();
+        this.changeDetectorRef.markForCheck();
       });
   }
 
   getTransitionDuration(): number {
-    return this.chart.config.transitionDuration;
+    return this.layout.transitionDuration();
   }
 }

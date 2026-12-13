@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ElementRef } from '@angular/core';
+import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   ChartLayoutService,
-  XyChartComponent,
+  VicChartConfigBuilder,
   XyChartScalesService,
 } from 'vizmarks';
 import { timeMonth } from 'd3';
@@ -23,10 +23,10 @@ describe('the QuantitativeAxis mixin', () => {
     TestBed.configureTestingModule({
       providers: [
         QuantitativeAxisStub,
-        XyChartComponent,
         ChartLayoutService,
         XyChartScalesService,
         { provide: ElementRef, useValue: mockElementRef },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
       ],
     });
     abstractClass = TestBed.inject(QuantitativeAxisStub);
@@ -262,10 +262,9 @@ describe('the QuantitativeAxis mixin', () => {
 
   describe('getNumTicks', () => {
     beforeEach(() => {
-      abstractClass.chart.config = {
-        height: 50,
-        width: 100,
-      } as any;
+      TestBed.inject(ChartLayoutService).setConfig(
+        new VicChartConfigBuilder().maxHeight(250).maxWidth(500).getConfig()
+      );
     });
     it('returns the value from config.numTicks if it exists', () => {
       abstractClass.config = new VicXQuantitativeAxisConfigBuilder()
@@ -278,6 +277,12 @@ describe('the QuantitativeAxis mixin', () => {
         new VicXQuantitativeAxisConfigBuilder().getConfig();
       spyOn(abstractClass.config, 'getNumTicksBySpacing').and.returnValue(22);
       expect((abstractClass as any).getNumTicks()).toEqual(22);
+      expect(
+        abstractClass.config.getNumTicksBySpacing
+      ).toHaveBeenCalledOnceWith(abstractClass.config.ticks.spacing, {
+        height: 250,
+        width: 500,
+      });
     });
   });
 

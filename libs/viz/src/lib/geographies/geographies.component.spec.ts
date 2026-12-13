@@ -2,8 +2,8 @@
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChartLayoutService } from '../charts/chart/chart-layout.service';
+import { VicChartConfigBuilder } from '../charts/chart/config/chart-builder';
 import { MapChartScalesService } from '../charts/map-chart/map-chart-scales.service';
-import { MapChartComponent } from '../charts/map-chart/map-chart.component';
 import { VicGeographiesConfigBuilder } from './config/geographies-builder';
 import { GeographiesComponent } from './geographies.component';
 
@@ -17,7 +17,7 @@ describe('GeographiesComponent', () => {
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [GeographiesComponent],
-      providers: [MapChartComponent, ChartLayoutService, MapChartScalesService],
+      providers: [ChartLayoutService, MapChartScalesService],
     }).compileComponents();
 
     fixture = TestBed.createComponent(GeographiesComponent);
@@ -78,11 +78,7 @@ describe('GeographiesComponent', () => {
 
   describe('updateChartAttributeProperties', () => {
     beforeEach(() => {
-      component.chart = {
-        updateAttributeProperties: jasmine.createSpy(
-          'updateAttributeProperties'
-        ),
-      } as any;
+      spyOn(TestBed.inject(MapChartScalesService), 'updateAttributeProperties');
       component.config = new VicGeographiesConfigBuilder<
         Datum,
         { name: string }
@@ -122,7 +118,7 @@ describe('GeographiesComponent', () => {
     it('calls updateAttributeProperties once with the correct value', () => {
       component.updateChartAttributeProperties();
       expect(
-        component.chart.updateAttributeProperties
+        TestBed.inject(MapChartScalesService).updateAttributeProperties
       ).toHaveBeenCalledOnceWith({
         scale: 'attribute data scale' as any,
         config: component.config.attributeDataLayer.attributeDimension,
@@ -134,9 +130,9 @@ describe('GeographiesComponent', () => {
     beforeEach(() => {
       spyOn(component, 'drawMap');
       spyOn(component, 'updateGeographyElements');
-      component.chart.config = {
-        transitionDuration: 200,
-      } as any;
+      TestBed.inject(ChartLayoutService).setConfig(
+        new VicChartConfigBuilder().transitionDuration(200).getConfig()
+      );
     });
     it('calls drawMap with the correct value', () => {
       component.drawMarks();

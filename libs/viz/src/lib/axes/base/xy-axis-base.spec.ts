@@ -1,11 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ElementRef } from '@angular/core';
+import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  ChartLayoutService,
-  XyChartComponent,
-  XyChartScalesService,
-} from 'vizmarks';
+import { ChartLayoutService, XyChartScalesService } from 'vizmarks';
 import { XyAxisStub } from '../../testing/stubs/xy-axis.stub';
 import { Ticks } from '../ticks/ticks';
 import { VicXOrdinalAxisConfigBuilder } from '../x-ordinal/x-ordinal-axis-builder';
@@ -24,10 +20,10 @@ describe('the XyAxis abstract class', () => {
     TestBed.configureTestingModule({
       providers: [
         XyAxisStub,
-        XyChartComponent,
         ChartLayoutService,
         XyChartScalesService,
         { provide: ElementRef, useValue: mockElementRef },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
       ],
     });
     abstractClass = TestBed.inject(XyAxisStub);

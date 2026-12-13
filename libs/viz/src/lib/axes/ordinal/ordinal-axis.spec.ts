@@ -1,10 +1,6 @@
-import { ElementRef } from '@angular/core';
+import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  ChartLayoutService,
-  XyChartComponent,
-  XyChartScalesService,
-} from 'vizmarks';
+import { ChartLayoutService, XyChartScalesService } from 'vizmarks';
 import { OrdinalAxisStub } from '../../testing/stubs/ordinal-axis.stub';
 
 describe('the OrdinalAxis mixin', () => {
@@ -20,10 +16,10 @@ describe('the OrdinalAxis mixin', () => {
     TestBed.configureTestingModule({
       providers: [
         OrdinalAxisStub,
-        XyChartComponent,
         ChartLayoutService,
         XyChartScalesService,
         { provide: ElementRef, useValue: mockElementRef },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
       ],
     });
     abstractClass = TestBed.inject(OrdinalAxisStub);

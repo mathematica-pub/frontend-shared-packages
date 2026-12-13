@@ -3,7 +3,6 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChartLayoutService } from '../charts/chart/chart-layout.service';
 import { XyChartScalesService } from '../charts/xy-chart/xy-chart-scales.service';
-import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { QuantitativeRulesComponent } from './quantitative-rules.component';
 
 describe('QuantitativeRulesComponent', () => {
@@ -14,7 +13,7 @@ describe('QuantitativeRulesComponent', () => {
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [QuantitativeRulesComponent],
-      providers: [XyChartComponent, ChartLayoutService, XyChartScalesService],
+      providers: [ChartLayoutService, XyChartScalesService],
     }).compileComponents();
   });
 

@@ -63,8 +63,8 @@ export function xAxisMixin<
 
       y +=
         this.config.side === 'top'
-          ? this.chart.config.margin.top * -1 + spaceFromMarginEdge
-          : this.chart.config.margin.bottom - spaceFromMarginEdge;
+          ? this.layout.margin().top * -1 + spaceFromMarginEdge
+          : this.layout.margin().bottom - spaceFromMarginEdge;
 
       let anchor: 'start' | 'middle' | 'end';
       const range = this.scales.x.range();

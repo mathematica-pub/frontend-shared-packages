@@ -3,7 +3,6 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChartLayoutService } from '../charts/chart/chart-layout.service';
 import { XyChartScalesService } from '../charts/xy-chart/xy-chart-scales.service';
-import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { ColorUtilities } from '../core/utilities/colors';
 import { FillUtilities } from '../core/utilities/fill-utilities';
 import { ValueUtilities } from '../core/utilities/values';
@@ -60,7 +59,7 @@ describe('BarsComponent', () => {
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       imports: [BarsComponent],
-      providers: [XyChartComponent, ChartLayoutService, XyChartScalesService],
+      providers: [ChartLayoutService, XyChartScalesService],
     }).compileComponents();
   });
 
@@ -75,9 +74,7 @@ describe('BarsComponent', () => {
         x: [1, 2],
         y: [3, 4],
       } as any;
-      component.chart = {
-        updateScales: jasmine.createSpy('updatesScales'),
-      } as any;
+      spyOn(TestBed.inject(XyChartScalesService), 'updateScales');
     });
     describe('chart is horizontal', () => {
       beforeEach(() => {
@@ -107,7 +104,9 @@ describe('BarsComponent', () => {
       });
       it('calls updateScales once with the correct value', () => {
         component.setChartScalesFromRanges(false);
-        expect(component.chart.updateScales).toHaveBeenCalledOnceWith({
+        expect(
+          TestBed.inject(XyChartScalesService).updateScales
+        ).toHaveBeenCalledOnceWith({
           x: 'quantitative scale',
           y: 'ordinal scale',
           useTransition: false,
@@ -142,7 +141,9 @@ describe('BarsComponent', () => {
       });
       it('calls updateScales once with the correct value', () => {
         component.setChartScalesFromRanges(false);
-        expect(component.chart.updateScales).toHaveBeenCalledOnceWith({
+        expect(
+          TestBed.inject(XyChartScalesService).updateScales
+        ).toHaveBeenCalledOnceWith({
           x: 'ordinal scale',
           y: 'quantitative scale',
           useTransition: false,

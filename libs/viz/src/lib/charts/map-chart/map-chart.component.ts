@@ -1,20 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
-import { Observable } from 'rxjs';
-import { Chart } from '../chart/chart';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ChartLayoutService } from '../chart/chart-layout.service';
 import { ChartComponent } from '../chart/chart.component';
-import { CHART } from '../chart/chart.token';
-import {
-  MapChartAttributeProperties,
-  MapChartScalesService,
-} from './map-chart-scales.service';
+import { MapChartScalesService } from './map-chart-scales.service';
 
 /**
  * A `Chart` component to be used with a `Geographies` `PrimaryMarks` component.
  *
- * This component adds an attribute data scale and config to the base `ChartComponent` that can
- *  be used by any components projected into the chart.
+ * This component adds a `MapChartScalesService` to the base `ChartComponent`, through which
+ *  components projected into the chart set and read an attribute data scale and config.
  *
  * Components that may use these scales include the `Geographies` component
  *  and the `MapLegend` component.
@@ -35,33 +29,11 @@ import {
   selector: 'vic-map-chart',
   templateUrl: '../chart/chart.component.html',
   styleUrls: ['../chart/chart.component.scss'],
-  providers: [
-    { provide: CHART, useExisting: ChartComponent },
-    ChartLayoutService,
-    MapChartScalesService,
-  ],
+  providers: [ChartLayoutService, MapChartScalesService],
   host: {
     class: 'vic-map-chart',
   },
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule],
 })
-// The explicit variance keeps `inject(MapChartComponent)` inferring `MapChartComponent<any>`
-//  rather than `<unknown>`, which the marks that inject this component rely on.
-export class MapChartComponent<in out Datum>
-  extends ChartComponent
-  implements Chart
-{
-  protected readonly chartScales = inject<MapChartScalesService<Datum>>(
-    MapChartScalesService
-  );
-
-  attributeProperties$: Observable<MapChartAttributeProperties<Datum>> =
-    this.chartScales.attributeProperties$;
-
-  updateAttributeProperties(
-    properties: MapChartAttributeProperties<Datum>
-  ): void {
-    this.chartScales.updateAttributeProperties(properties);
-  }
-}
+export class MapChartComponent extends ChartComponent {}

@@ -9,8 +9,10 @@ extends `ChartComponent`, such as `XyChartComponent` or `MapChartComponent`.
 <vic-chart [config]="config"> <-- chart content goes here --> </vic-chart>
 ```
 
-Under the hood, the chart component creates the chart's SVG, and it also hosts scales for the chart
-that child components can access and subscribe to.
+Under the hood, the chart component creates the chart's SVG, and it also provides services that
+child components can inject: `ChartLayoutService` holds the chart's dimensions, margin, and SVG
+element; `XyChartScalesService` (for `XyChartComponent`) and `MapChartScalesService` (for
+`MapChartComponent`) hold the chart's scales.
 
 ## Configuration
 

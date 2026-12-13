@@ -10,8 +10,6 @@ import { GeoPath, geoPath, GeoProjection, select } from 'd3';
 import { Selection } from 'd3-selection';
 import { GeoJsonProperties, Geometry, MultiPolygon, Polygon } from 'geojson';
 import { BehaviorSubject, filter, Observable } from 'rxjs';
-import { ChartComponent } from '../charts/chart/chart.component';
-import { MapChartComponent } from '../charts/map-chart/map-chart.component';
 import { MapPrimaryMarks } from '../marks/map-marks/map-primary-marks/map-primary-marks';
 import { VIC_PRIMARY_MARKS } from '../marks/primary-marks/primary-marks';
 import { GeographiesConfig } from './config/geographies-config';
@@ -39,10 +37,6 @@ export type GeographiesSvgElement = 'layer' | 'g' | 'feature' | 'label';
     {
       provide: GEOGRAPHIES,
       useExisting: GeographiesComponent,
-    },
-    {
-      provide: ChartComponent,
-      useExisting: MapChartComponent,
     },
   ],
   host: {
@@ -116,7 +110,7 @@ export class GeographiesComponent<
   }
 
   updateChartAttributeProperties(): void {
-    this.chart.updateAttributeProperties({
+    this.chartScales.updateAttributeProperties({
       scale: this.config.attributeDataLayer.attributeDimension.getScale(),
       config: this.config.attributeDataLayer.attributeDimension,
     });
@@ -129,7 +123,7 @@ export class GeographiesComponent<
   }
 
   drawMap(transitionDuration): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       .duration(transitionDuration);
     this.drawLayers(t);
@@ -140,7 +134,7 @@ export class GeographiesComponent<
     const layerGroup = select(this.elRef.nativeElement)
       .style(
         'transform',
-        `translate(${this.chart.config.margin.left}px, ${this.chart.config.margin.top}px)`
+        `translate(${this.layout.margin().left}px, ${this.layout.margin().top}px)`
       )
       .selectAll<
         SVGGElement,

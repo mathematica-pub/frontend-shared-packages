@@ -1,5 +1,6 @@
+import { effect } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Observable, Subscription, filter, firstValueFrom, take } from 'rxjs';
+import { Observable, Subscription, firstValueFrom, skip } from 'rxjs';
 import { ChartLayoutService, Ranges } from './chart-layout.service';
 import { VicChartConfigBuilder } from './config/chart-builder';
 
@@ -26,25 +27,17 @@ describe('ChartLayoutService', () => {
   });
 
   describe('before a config is set', () => {
-    it('does not emit from any observable', () => {
-      const configs = collect(service.config$);
-      const strategies = collect(service.strategy$);
-      const widths = collect(service.widthCfg$);
-      const dims = collect(service.svgDimensions$);
+    it('has no dimensions or ranges and does not emit ranges', () => {
       const ranges = collect(service.ranges$);
-      expect(configs).toEqual([]);
-      expect(strategies).toEqual([]);
-      expect(widths).toEqual([]);
-      expect(dims).toEqual([]);
       expect(ranges).toEqual([]);
+      expect(service.strategy()).toBeUndefined();
+      expect(service.svgDimensions()).toBeNull();
       expect(service.ranges()).toBeNull();
     });
 
     it('ignores a nullish config', () => {
-      const configs = collect(service.config$);
       service.setConfig(null);
       service.setConfig(undefined);
-      expect(configs).toEqual([]);
       expect(service.config()).toBeNull();
     });
   });
@@ -96,11 +89,8 @@ describe('ChartLayoutService', () => {
   });
 
   describe('de-duplication', () => {
-    it('does not re-emit when a deep-equal config is set', () => {
-      const configs = collect(service.config$);
-      const dims = collect(service.svgDimensions$);
+    it('does not change state when a deep-equal config is set', () => {
       const ranges = collect(service.ranges$);
-      const margins = collect(service.margin$);
       const getConfig = () =>
         new VicChartConfigBuilder()
           .scalingStrategy('fixed')
@@ -112,16 +102,13 @@ describe('ChartLayoutService', () => {
       service.setConfig(first);
       service.setConfig(getConfig());
       service.setConfig(getConfig());
-      expect(configs.length).toBe(1);
-      expect(configs[0]).toBe(first);
-      expect(dims.length).toBe(1);
+      expect(service.config()).toBe(first);
+      expect(service.margin()).toBe(first.margin);
       expect(ranges.length).toBe(1);
-      expect(margins.length).toBe(1);
     });
 
     it('does not re-emit ranges when a config change does not affect them', () => {
       const ranges = collect(service.ranges$);
-      const configs = collect(service.config$);
       const builder = new VicChartConfigBuilder()
         .scalingStrategy('fixed')
         .maxWidth(600)
@@ -129,13 +116,11 @@ describe('ChartLayoutService', () => {
         .margin(margin);
       service.setConfig(builder.transitionDuration(250).getConfig());
       service.setConfig(builder.transitionDuration(500).getConfig());
-      expect(configs.length).toBe(2);
       expect(ranges.length).toBe(1);
       expect(service.transitionDuration()).toBe(500);
     });
 
-    it('does not emit dimensions that are not positive', () => {
-      const dims = collect(service.svgDimensions$);
+    it('keeps the last dimensions when new ones are not positive', () => {
       const ranges = collect(service.ranges$);
       service.setConfig(
         new VicChartConfigBuilder()
@@ -149,7 +134,6 @@ describe('ChartLayoutService', () => {
         ...service.config(),
         height: 0,
       });
-      expect(dims).toEqual([{ width: 600, height: 400 }]);
       expect(ranges.length).toBe(1);
       expect(service.svgDimensions()).toEqual({ width: 600, height: 400 });
     });
@@ -157,7 +141,6 @@ describe('ChartLayoutService', () => {
 
   describe('scaling strategies', () => {
     it("'fixed' uses the configured width and height", () => {
-      const strategies = collect(service.strategy$);
       service.setConfig(
         new VicChartConfigBuilder()
           .scalingStrategy('fixed')
@@ -166,7 +149,7 @@ describe('ChartLayoutService', () => {
           .margin(margin)
           .getConfig()
       );
-      expect(strategies).toEqual(['fixed']);
+      expect(service.strategy()).toBe('fixed');
       expect(service.svgDimensions()).toEqual({ width: 500, height: 250 });
     });
 
@@ -176,9 +159,8 @@ describe('ChartLayoutService', () => {
         .aspectRatio(2)
         .margin(margin)
         .getConfig();
-      const widths = collect(service.widthCfg$);
       service.setConfig(config);
-      expect(widths).toEqual([null]);
+      expect(service.configuredWidth()).toBeNull();
       expect(service.svgDimensions()).toEqual({
         width: config.viewBoxX,
         height: config.viewBoxY,
@@ -202,17 +184,13 @@ describe('ChartLayoutService', () => {
         container.remove();
       });
 
-      function nextDimensions(count = 1) {
-        return firstValueFrom(
-          service.svgDimensions$.pipe(
-            filter((d) => !!d),
-            take(count)
-          )
-        );
+      /** Resolves once the container has been measured and ranges exist. */
+      async function firstMeasurement(): Promise<void> {
+        await firstValueFrom(service.ranges$);
       }
 
-      it('does not emit dimensions before the container has been measured', () => {
-        const dims = collect(service.svgDimensions$);
+      it('has no dimensions or ranges before the container has been measured', () => {
+        const ranges = collect(service.ranges$);
         service.setConfig(
           new VicChartConfigBuilder()
             .scalingStrategy('responsive-width')
@@ -222,7 +200,8 @@ describe('ChartLayoutService', () => {
             .getConfig()
         );
         service.connectElements(container, svg);
-        expect(dims).toEqual([]);
+        expect(service.svgDimensions()).toBeNull();
+        expect(ranges).toEqual([]);
       });
 
       it('uses the rounded measured width and the aspect ratio for height', async () => {
@@ -235,8 +214,8 @@ describe('ChartLayoutService', () => {
             .getConfig()
         );
         service.connectElements(container, svg);
-        const dims = await nextDimensions();
-        expect(dims).toEqual({ width: 400, height: 200 });
+        await firstMeasurement();
+        expect(service.svgDimensions()).toEqual({ width: 400, height: 200 });
         expect(service.ranges()).toEqual({ x: [40, 380], y: [170, 10] });
       });
 
@@ -251,11 +230,11 @@ describe('ChartLayoutService', () => {
             .getConfig()
         );
         service.connectElements(container, svg);
-        const dims = await nextDimensions();
-        expect(dims).toEqual({ width: 400, height: 300 });
+        await firstMeasurement();
+        expect(service.svgDimensions()).toEqual({ width: 400, height: 300 });
       });
 
-      it('emits new dimensions when the container is resized', async () => {
+      it('updates dimensions and emits ranges once when the container is resized', async () => {
         service.setConfig(
           new VicChartConfigBuilder()
             .scalingStrategy('responsive-width')
@@ -265,19 +244,51 @@ describe('ChartLayoutService', () => {
             .getConfig()
         );
         service.connectElements(container, svg);
-        await nextDimensions();
-        const dims = collect(service.svgDimensions$);
-        const next = firstValueFrom(
-          service.svgDimensions$.pipe(filter((d) => d.width === 600))
-        );
+        await firstMeasurement();
+        const ranges = collect(service.ranges$);
+        const next = firstValueFrom(service.ranges$.pipe(skip(1)));
         container.style.width = '600px';
-        expect(await next).toEqual({ width: 600, height: 300 });
-        expect(dims).toEqual([
-          { width: 400, height: 200 },
-          { width: 600, height: 300 },
+        await next;
+        expect(service.svgDimensions()).toEqual({ width: 600, height: 300 });
+        expect(ranges).toEqual([
+          { x: [40, 380], y: [170, 10] },
+          { x: [40, 580], y: [270, 10] },
         ]);
       });
     });
+  });
+
+  describe('svgElement', () => {
+    it('is null until the elements are connected', () => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      expect(service.svgElement()).toBeNull();
+      service.connectElements(document.createElement('div'), svg);
+      expect(service.svgElement()).toBe(svg);
+    });
+  });
+
+  it('does not make an effect that sets the config depend on what a subscriber reads', () => {
+    let runs = 0;
+    const getConfig = (duration: number) =>
+      new VicChartConfigBuilder()
+        .scalingStrategy('fixed')
+        .maxWidth(600)
+        .maxHeight(400)
+        .transitionDuration(duration)
+        .getConfig();
+    subscriptions.add(
+      service.ranges$.subscribe(() => service.transitionDuration())
+    );
+    TestBed.runInInjectionContext(() =>
+      effect(() => {
+        runs++;
+        service.setConfig(getConfig(100));
+      })
+    );
+    TestBed.tick();
+    service.setConfig(getConfig(200));
+    TestBed.tick();
+    expect(runs).toBe(1);
   });
 
   describe('getViewBoxScale', () => {
