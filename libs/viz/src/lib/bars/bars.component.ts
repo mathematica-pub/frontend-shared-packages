@@ -4,7 +4,6 @@ import {
   ElementRef,
   inject,
   InjectionToken,
-  NgZone,
   ViewEncapsulation,
 } from '@angular/core';
 import { select, Transition } from 'd3';
@@ -96,7 +95,6 @@ export class BarsComponent<
     color: undefined,
     useTransition: undefined,
   };
-  protected zone = inject(NgZone);
   public elRef = inject(ElementRef<SVGGElement>);
 
   get class(): Record<BarsSvgElement, string> {
