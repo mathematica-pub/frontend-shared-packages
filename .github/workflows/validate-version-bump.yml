@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout PR branch
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.ref }}
@@ -103,7 +103,7 @@ jobs:
           steps.check_version.outputs.has_version_bump == 'true' &&
           steps.check_tag.outputs.has_new_tag == 'true' &&
           steps.check_tag_match.outputs.tag_matches == 'true'
-        uses: actions/github-script@v6
+        uses: actions/github-script@v9
         with:
           script: |
             const tag = '${{ steps.check_tag.outputs.tag_name }}';
@@ -131,7 +131,7 @@ jobs:
           steps.check_version.outputs.has_version_bump != 'true' ||
           steps.check_tag.outputs.has_new_tag != 'true' ||
           steps.check_tag_match.outputs.tag_matches != 'true'
-        uses: actions/github-script@v6
+        uses: actions/github-script@v9
         with:
           script: |
             const hasVersionBump = '${{ steps.check_version.outputs.has_version_bump }}' === 'true';
