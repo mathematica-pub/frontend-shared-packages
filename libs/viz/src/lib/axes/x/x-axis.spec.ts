@@ -1,11 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  ChartLayoutService,
-  XyChartComponent,
-  XyChartScalesService,
-} from 'vizmarks';
+import { ChartLayoutService, XyChartScalesService } from 'vizmarks';
 import { axisBottom, axisTop } from 'd3';
 import { XAxisStub } from '../../testing/stubs/x-axis.stub';
 import { VicXQuantitativeAxisConfigBuilder } from '../x-quantitative/x-quantitative-axis-builder';
@@ -23,7 +19,6 @@ describe('the XAxis mixin', () => {
     TestBed.configureTestingModule({
       providers: [
         XAxisStub,
-        XyChartComponent,
         ChartLayoutService,
         XyChartScalesService,
         { provide: ElementRef, useValue: mockElementRef },
@@ -35,9 +30,6 @@ describe('the XAxis mixin', () => {
         range: jasmine.createSpy().and.returnValue([100, 20]),
       },
       x: 'scale',
-    } as any;
-    abstractClass.chart.config = {
-      margin: { top: 10 },
     } as any;
   });
 

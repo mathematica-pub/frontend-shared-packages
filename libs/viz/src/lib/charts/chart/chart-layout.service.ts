@@ -39,10 +39,8 @@ export interface Ranges {
  * Provided at the chart component level so that the chart and any content projected
  *  into it share a single instance.
  *
- * State is held in signals. The observable members are synchronous views of those
- *  signals: they emit on subscription (once a config exists) and synchronously
- *  whenever the state is written, so consumers see values at the same point in the
- *  Angular lifecycle as they did when this state lived on the chart component.
+ * State is held in signals. `ranges$` is the one observable member, for marks that must
+ *  redraw at the moment the ranges change.
  */
 @Injectable()
 export class ChartLayoutService {
@@ -54,15 +52,19 @@ export class ChartLayoutService {
   });
   /** Rounded border-box width of the chart container, for 'responsive-width'. */
   private readonly measuredWidth = signal<number | null>(null);
-  private svgElement: SVGSVGElement | null = null;
+  private readonly _svgElement = signal<SVGSVGElement | null>(null);
   private containerConnected = false;
 
   /**
-   * Emits after every write to layout state. Observable members re-read their
+   * Emits after every write to layout state. `ranges$` and `strategy$` re-read their
    *  signal on each emission; being a BehaviorSubject, it also gives new
    *  subscribers the current value immediately.
    */
   private readonly stateChanged = new BehaviorSubject<void>(undefined);
+
+  /** The chart's SVG element, or null until the chart component has initialized. */
+  readonly svgElement: Signal<SVGSVGElement | null> =
+    this._svgElement.asReadonly();
 
   readonly config: Signal<ChartConfig | null> = this._config.asReadonly();
 
@@ -70,15 +72,15 @@ export class ChartLayoutService {
     () => this.config()?.scalingStrategy
   );
 
-  readonly widthCfg: Signal<number | null | undefined> = computed(
+  readonly configuredWidth: Signal<number | null | undefined> = computed(
     () => this.config()?.width
   );
 
-  readonly minWidthCfg: Signal<number | null | undefined> = computed(
+  readonly configuredMinWidth: Signal<number | null | undefined> = computed(
     () => this.config()?.minWidth
   );
 
-  readonly heightCfg: Signal<number | null | undefined> = computed(
+  readonly configuredHeight: Signal<number | null | undefined> = computed(
     () => this.config()?.height
   );
 
@@ -151,34 +153,22 @@ export class ChartLayoutService {
     { equal: isEqual }
   );
 
-  readonly config$: Observable<ChartConfig> = this.fromState(
-    this.config,
-    true
-  ).pipe(shareReplay(1));
-
-  readonly strategy$: Observable<ScalingStrategy> = this.fromState(
-    this.strategy
-  );
-
-  readonly widthCfg$: Observable<number | null> = this.fromState(this.widthCfg);
-
-  readonly minWidthCfg$: Observable<number | null> = this.fromState(
-    this.minWidthCfg
-  );
-
-  readonly heightCfg$: Observable<number | null> = this.fromState(
-    this.heightCfg
-  );
-
-  readonly margin$: Observable<ElementSpacing> = this.fromState(this.margin);
-
-  readonly svgDimensions$: Observable<Dimensions> = this.fromState(
-    this.svgDimensions,
-    true
-  ).pipe(shareReplay(1));
-
-  readonly ranges$: Observable<Ranges> = this.fromState(this.ranges, true).pipe(
+  /**
+   * A synchronous view of `ranges`, for marks that must draw at the moment the ranges
+   *  change. Emits on subscription once ranges exist. Use `ranges` for anything that only
+   *  needs the latest value.
+   *
+   * An effect on `ranges` is not equivalent: effects run later in change detection and
+   *  coalesce writes. If a chart's size and its marks' config change together, the marks
+   *  must draw twice, first without a transition for the new ranges and then with one for
+   *  the new data. With effects they draw once, and the transition is lost.
+   */
+  readonly ranges$: Observable<Ranges> = this.fromState(this.ranges).pipe(
     shareReplay(1)
+  );
+
+  private readonly strategy$: Observable<ScalingStrategy> = this.fromState(
+    this.strategy
   );
 
   /**
@@ -188,7 +178,7 @@ export class ChartLayoutService {
   setConfig(config: ChartConfig | null | undefined): void {
     if (!config) return;
     this._config.set(config);
-    this.stateChanged.next();
+    this.notifyStateChanged();
   }
 
   /**
@@ -196,7 +186,7 @@ export class ChartLayoutService {
    *  width is observed while the scaling strategy is 'responsive-width'.
    */
   connectElements(container: HTMLElement, svg: SVGSVGElement): void {
-    this.svgElement = svg;
+    this._svgElement.set(svg);
     if (this.containerConnected) return;
     this.containerConnected = true;
     this.strategy$
@@ -215,36 +205,35 @@ export class ChartLayoutService {
       )
       .subscribe((width) => {
         this.measuredWidth.set(width);
-        this.stateChanged.next();
+        this.notifyStateChanged();
       });
   }
 
   getViewBoxScale(): { x: number; y: number } {
-    if (!this.svgElement?.viewBox?.baseVal) {
+    const svg = untracked(this.svgElement);
+    if (!svg?.viewBox?.baseVal) {
       return { x: 1, y: 1 };
     }
-    const rect = this.svgElement.getBoundingClientRect();
-    const vb = this.svgElement.viewBox.baseVal;
+    const rect = svg.getBoundingClientRect();
+    const vb = svg.viewBox.baseVal;
     return {
       x: vb.width / rect.width,
       y: vb.height / rect.height,
     };
   }
 
+  private notifyStateChanged(): void {
+    // Untracked so that an effect calling this does not depend on what subscribers read.
+    untracked(() => this.stateChanged.next());
+  }
+
   /**
-   * A synchronous observable view of a layout signal. Emits nothing before a
-   *  config exists; when `requireValue` is true, also skips nullish values.
+   * A synchronous observable view of a layout signal, which skips nullish values.
    */
-  private fromState<T>(
-    source: Signal<T>,
-    requireValue = false
-  ): Observable<NonNullable<T>> {
+  private fromState<T>(source: Signal<T>): Observable<NonNullable<T>> {
     return this.stateChanged.pipe(
-      filter(() => untracked(this.config) !== null),
       map(() => untracked(source)),
-      filter(
-        (value) => !requireValue || (value !== null && value !== undefined)
-      ),
+      filter((value) => value !== null && value !== undefined),
       distinctUntilChanged()
     ) as Observable<NonNullable<T>>;
   }

@@ -1,7 +1,10 @@
 import { DestroyRef, Directive, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { XyChartComponent, XyChartScales } from '../../../charts';
+import {
+  XyChartScales,
+  XyChartScalesService,
+} from '../../../charts/xy-chart/xy-chart-scales.service';
 import { AuxMarks } from '../../aux-marks/aux-marks';
 import { DataMarksConfig, MarksConfig } from '../../config/marks-config';
 import { XyMarks } from '../xy-marks';
@@ -15,7 +18,7 @@ export abstract class XyAuxMarks<
   implements OnInit, XyMarks
 {
   scales: XyChartScales;
-  public override chart = inject(XyChartComponent);
+  readonly chartScales = inject(XyChartScalesService);
   public destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
@@ -23,7 +26,7 @@ export abstract class XyAuxMarks<
   }
 
   subscribeToScales(): void {
-    this.chart.scales$
+    this.chartScales.scales$
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         filter((scales) => !!scales.x && !!scales.y)
@@ -35,6 +38,6 @@ export abstract class XyAuxMarks<
   }
 
   getTransitionDuration(): number {
-    return this.scales.useTransition ? this.chart.config.transitionDuration : 0;
+    return this.scales.useTransition ? this.layout.transitionDuration() : 0;
   }
 }

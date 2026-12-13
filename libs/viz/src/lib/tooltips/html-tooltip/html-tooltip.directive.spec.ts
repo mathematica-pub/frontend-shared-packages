@@ -4,9 +4,7 @@ import { ViewContainerRef } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { NgOnChangesUtilities } from 'vizmarks-app-kit';
 import { Subject } from 'rxjs';
-import { ChartComponent } from '../../charts';
 import { EventType } from '../../events';
-import { ChartComponentStub } from '../../testing/stubs/chart.component.stub';
 import { MainServiceStub } from '../../testing/stubs/services/main.service.stub';
 import { VicHtmlTooltipConfigBuilder } from './config/html-tooltip-builder';
 import { HtmlTooltipCdkManagedPosition } from './config/position/tooltip-position';
@@ -52,10 +50,6 @@ describe('HtmlTooltipDirective', () => {
         Overlay,
         OverlayPositionBuilder,
         HtmlTooltipDirective,
-        {
-          provide: ChartComponent,
-          useClass: ChartComponentStub,
-        },
         {
           provide: Overlay,
           useValue: mainServiceStub.overlayStub,

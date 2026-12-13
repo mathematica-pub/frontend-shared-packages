@@ -1,6 +1,7 @@
 import { Directive, EventEmitter, inject, Input, Output } from '@angular/core';
 import { least } from 'd3';
 import { Observable, of } from 'rxjs';
+import { ChartLayoutService } from '../../charts/chart/chart-layout.service';
 import { ContinuousValue } from '../../core/types/values';
 import {
   DEFAULT_TOOLTIP_Y_OFFSET,
@@ -63,13 +64,14 @@ export class LinesEventsDirective<
   actionActive: boolean = false;
 
   public lines = inject<TLinesComponent>(LINES);
+  private readonly layout = inject(ChartLayoutService);
 
   get marks(): LinesComponent<Datum> {
     return this.lines;
   }
 
   getElements(): Observable<Element[]> {
-    return of([this.lines.chart.svgRef.nativeElement]);
+    return of([this.layout.svgElement()]);
   }
 
   getClosestPointIndex(): number {

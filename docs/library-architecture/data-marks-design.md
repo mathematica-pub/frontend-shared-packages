@@ -42,44 +42,64 @@ The DATA_MARKS token is used as a type specifier and for Angular's dependency in
 
 ## Expected patterns of use
 
-The below diagram (requires VSCode Markdown Preview Mermaid Support extension) illustrates how a
-DataMarks component works together with a scaled Chart component to create an expandable system with
-shared scales that will update DOM elements when data/te config updates as well as when the chart is
-resized by the user/browser.
+The below diagram (requires a Mermaid renderer) illustrates how a DataMarks component works together
+with a scaled Chart component to create an expandable system with shared scales that will update DOM
+elements when data/te config updates as well as when the chart is resized by the user/browser.
 
 In the diagram, the top olive box represents the component initialization phase. The dark teal box
 represents the update and draw from a config/data change cycle, and the green box (lowest)
 represents the update and draw from a chart size change cycle.
 
+Shared state lives in two services that each chart component provides, so each chart has its own
+instances. Components projected into a chart inject these services, not the chart component:
+
+- `ChartLayoutService` holds the ranges, margin, configured width and height, transition duration,
+  and the chart's SVG element.
+- `XyChartScalesService` holds the x and y scales of an XY chart. In a map chart,
+  `MapChartScalesService` holds the attribute data scale and config in the same way.
+
+Both services expose their state as signals, and there are two ways to consume it.
+
+A component whose rendering depends only on the current state reads the signal in its template.
+
+A component that draws with D3 has to respond to each update separately, because consecutive updates
+can call for different kinds of draw. These components extend a marks base class, which subscribes
+to `ranges$` and `scales$` (or `attributeProperties$`). Those observables emit synchronously, once
+per update. When a chart's size and its data change together, the marks receive two updates in one
+change detection pass: the first draws immediately at the new size, and the second transitions to
+the new data. An effect on the signal would run once, with the final scales only, and the transition
+would be lost.
+
 Additional components akin to the AxisComponent in the chart can be added ad nauseum, and make use
-of the updated scales that emit from the ScaledChartComponent, but that are set from the
+of the updated scales that emit from the scales service, but that are set from the
 DataMarksComponent.
 
 ```mermaid
 sequenceDiagram
     participant DataMarksComponent
-    participant ScaledChartComponent
+    participant ChartLayoutService
+    participant ChartScalesService
     participant AxisComponent
     rect rgb(50, 50, 0)
     Note over DataMarksComponent: Subscribe to scales<br/>Subscribe to ranges
     Note over AxisComponent: Subscribe to scales
-    ScaledChartComponent->>DataMarksComponent: Emit ranges
+    ChartLayoutService->>DataMarksComponent: Emit ranges
     end
     rect rgb(0, 50, 50)
     Note over DataMarksComponent: Create scales from config / ranges
-    DataMarksComponent->>ScaledChartComponent: Update scales
-    ScaledChartComponent->>DataMarksComponent: Emit updated scales
-    ScaledChartComponent->>AxisComponent: Emit updated scales
+    DataMarksComponent->>ChartScalesService: Update scales
+    ChartScalesService->>DataMarksComponent: Emit updated scales
+    ChartScalesService->>AxisComponent: Emit updated scales
     Note over DataMarksComponent: Draw scaled marks
     Note over AxisComponent: Draw scaled axis
     end
     rect rgb(0, 100, 50)
-    Note over ScaledChartComponent: Chart gets resized
-    ScaledChartComponent->>DataMarksComponent: Emit ranges
+    Note over ChartLayoutService: Chart gets resized
+    ChartLayoutService->>DataMarksComponent: Emit ranges
     Note over DataMarksComponent: Update scales from config / ranges
-    DataMarksComponent->>ScaledChartComponent: Update scales
-    ScaledChartComponent->>DataMarksComponent: Emit updated scales
-    ScaledChartComponent->>AxisComponent: Emit updated scales
+    DataMarksComponent->>ChartScalesService: Update scales
+    ChartScalesService->>DataMarksComponent: Emit updated scales
+    ChartScalesService->>AxisComponent: Emit updated scales
     Note over DataMarksComponent: Draw scaled marks
     Note over AxisComponent: Draw scaled axis
     end

@@ -10,9 +10,7 @@ import {
 import { select, Transition } from 'd3';
 import { Selection } from 'd3-selection';
 import { BehaviorSubject, filter } from 'rxjs';
-import { ChartComponent } from '../charts/chart/chart.component';
 import { XyChartScales } from '../charts/xy-chart/xy-chart-scales.service';
-import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { GenericScale } from '../core';
 import { DataValue } from '../core/types/values';
 import { ColorUtilities } from '../core/utilities/colors';
@@ -76,7 +74,6 @@ type BarsSvgElement = 'g' | 'bar' | 'label' | 'background';
   providers: [
     { provide: VIC_PRIMARY_MARKS, useExisting: BarsComponent },
     { provide: BARS, useExisting: BarsComponent },
-    { provide: ChartComponent, useExisting: XyChartComponent },
   ],
   host: {
     '[class]': 'config.marksClass',
@@ -119,7 +116,7 @@ export class BarsComponent<
       this.ranges.y
     );
     this.scales.color = this.config.color.getScale();
-    this.chart.updateScales({
+    this.chartScales.updateScales({
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       x: x as unknown as GenericScale<any, any>,
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -141,7 +138,7 @@ export class BarsComponent<
   }
 
   drawBars(transitionDuration: number): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .duration(transitionDuration) as Transition<SVGSVGElement, any, any, any>;
@@ -193,7 +190,7 @@ export class BarsComponent<
   }
 
   drawBackgrounds(transitionDuration: number): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .duration(transitionDuration) as Transition<SVGSVGElement, any, any, any>;
@@ -250,7 +247,7 @@ export class BarsComponent<
   }
 
   drawLabels(transitionDuration: number): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .duration(transitionDuration) as Transition<SVGSVGElement, any, any, any>;

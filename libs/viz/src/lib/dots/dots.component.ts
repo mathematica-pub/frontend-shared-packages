@@ -9,9 +9,7 @@ import {
 import { select } from 'd3';
 import { Selection } from 'd3-selection';
 import { BehaviorSubject, filter } from 'rxjs';
-import { ChartComponent } from '../charts/chart/chart.component';
 import { XyChartScales } from '../charts/xy-chart/xy-chart-scales.service';
-import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { DataValue, GenericScale } from '../core';
 import { ValueUtilities } from '../core/utilities/values';
 import { NumberDimension } from '../data-dimensions/continuous-quantitative/number-dimension/number-dimension';
@@ -70,7 +68,6 @@ type DotsSvgElement = 'g' | 'dot';
   providers: [
     { provide: VIC_PRIMARY_MARKS, useExisting: DotsComponent },
     { provide: DOTS, useExisting: DotsComponent },
-    { provide: ChartComponent, useExisting: XyChartComponent },
   ],
   host: {
     '[class]': 'config.marksClass',
@@ -112,7 +109,7 @@ export class DotsComponent<Datum> extends VicXyPrimaryMarks<
     this.scales.fill = this.config.fill.getScale();
     this.scales.radius = this.config.radius.getScale();
     this.zone.run(() => {
-      this.chart.updateScales({
+      this.chartScales.updateScales({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         x: x as unknown as GenericScale<any, any>,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -129,7 +126,7 @@ export class DotsComponent<Datum> extends VicXyPrimaryMarks<
   }
 
   drawDots(transitionDuration: number): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       .duration(transitionDuration);
 

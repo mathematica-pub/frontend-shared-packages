@@ -3,9 +3,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import {
   XyChartScales,
+  XyChartScalesService,
   XyContentScale,
 } from '../../../charts/xy-chart/xy-chart-scales.service';
-import { XyChartComponent } from '../../../charts/xy-chart/xy-chart.component';
 import { DataMarksOptions } from '../../config/marks-options';
 import { PrimaryMarks } from '../../primary-marks/primary-marks';
 import { XyMarks } from '../xy-marks';
@@ -26,7 +26,7 @@ export abstract class VicXyPrimaryMarks<
     XyContentScale.x,
     XyContentScale.y,
   ];
-  public override chart = inject(XyChartComponent);
+  readonly chartScales = inject(XyChartScalesService);
 
   ngOnInit(): void {
     this.subscribeToRanges();
@@ -34,7 +34,7 @@ export abstract class VicXyPrimaryMarks<
   }
 
   subscribeToRanges(): void {
-    this.chart.ranges$
+    this.layout.ranges$
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         filter((ranges) => !!ranges)
@@ -53,7 +53,7 @@ export abstract class VicXyPrimaryMarks<
   }
 
   subscribeToScales(): void {
-    this.chart.scales$
+    this.chartScales.scales$
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         filter((scales) => !!scales)
@@ -67,6 +67,6 @@ export abstract class VicXyPrimaryMarks<
   }
 
   getTransitionDuration(): number {
-    return this.scales.useTransition ? this.chart.config.transitionDuration : 0;
+    return this.scales.useTransition ? this.layout.transitionDuration() : 0;
   }
 }

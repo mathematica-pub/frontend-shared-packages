@@ -1,9 +1,8 @@
 /* eslint-disable  @typescript-eslint/no-explicit-any */
 import { TestBed } from '@angular/core/testing';
-import { BehaviorSubject } from 'rxjs';
-import { Ranges } from '../../../charts';
-import { XyChartComponent } from '../../../charts/xy-chart/xy-chart.component';
-import { XyChartComponentStub } from '../../../testing/stubs/xy-chart.component.stub';
+import { ChartLayoutService } from '../../../charts/chart/chart-layout.service';
+import { VicChartConfigBuilder } from '../../../charts/chart/config/chart-builder';
+import { XyChartScalesService } from '../../../charts/xy-chart/xy-chart-scales.service';
 import { XyPrimaryMarksStub } from '../../../testing/stubs/xy-data-marks.stub';
 
 describe('XyPrimaryMarks abstract class', () => {
@@ -11,13 +10,7 @@ describe('XyPrimaryMarks abstract class', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [
-        XyPrimaryMarksStub,
-        {
-          provide: XyChartComponent,
-          useValue: XyChartComponentStub,
-        },
-      ],
+      providers: [XyPrimaryMarksStub, ChartLayoutService, XyChartScalesService],
     });
     abstractClass = TestBed.inject(XyPrimaryMarksStub);
   });
@@ -39,14 +32,17 @@ describe('XyPrimaryMarks abstract class', () => {
 
   describe('subscribeToRanges', () => {
     let setChartScalesFromRangesSpy: jasmine.Spy;
-    const startRanges = { x: [20, 400], y: [0, 100] } as Ranges;
+    const setWidth = (width: number) =>
+      abstractClass.layout.setConfig(
+        new VicChartConfigBuilder()
+          .scalingStrategy('fixed')
+          .maxWidth(width)
+          .maxHeight(100)
+          .margin({ top: 0, right: 0, bottom: 0, left: 20 })
+          .getConfig()
+      );
     beforeEach(() => {
-      abstractClass.chart = {
-        ranges: new BehaviorSubject<Ranges>(startRanges),
-      } as any;
-      (abstractClass.chart as any).ranges$ = (
-        abstractClass.chart as any
-      ).ranges.asObservable();
+      setWidth(400);
       setChartScalesFromRangesSpy = spyOn(
         abstractClass,
         'setChartScalesFromRanges'
@@ -56,7 +52,7 @@ describe('XyPrimaryMarks abstract class', () => {
 
     it('sets ranges to the emitted value from the subscription', () => {
       abstractClass.subscribeToRanges();
-      expect(abstractClass.ranges).toEqual(startRanges);
+      expect(abstractClass.ranges).toEqual({ x: [20, 400], y: [100, 0] });
     });
 
     describe('if scales are defined and all required scales are defined', () => {
@@ -70,7 +66,7 @@ describe('XyPrimaryMarks abstract class', () => {
       it('calls setPropertiesFromRanges once with the correct values', () => {
         abstractClass.subscribeToRanges();
         setChartScalesFromRangesSpy.calls.reset();
-        (abstractClass.chart as any).ranges.next('test range');
+        setWidth(500);
         expect(abstractClass.setChartScalesFromRanges).toHaveBeenCalledTimes(1);
       });
     });
@@ -83,7 +79,7 @@ describe('XyPrimaryMarks abstract class', () => {
       it('does not call setPropertiesFromRanges', () => {
         abstractClass.subscribeToRanges();
         setChartScalesFromRangesSpy.calls.reset();
-        (abstractClass.chart as any).ranges.next('test range');
+        setWidth(500);
         expect(abstractClass.setChartScalesFromRanges).not.toHaveBeenCalled();
       });
       it('calls initFromConfig', () => {
@@ -103,7 +99,7 @@ describe('XyPrimaryMarks abstract class', () => {
       it('does not call setPropertiesFromRanges', () => {
         abstractClass.subscribeToRanges();
         setChartScalesFromRangesSpy.calls.reset();
-        (abstractClass.chart as any).ranges.next('test range');
+        setWidth(500);
         expect(abstractClass.setChartScalesFromRanges).not.toHaveBeenCalled();
       });
     });
@@ -111,12 +107,6 @@ describe('XyPrimaryMarks abstract class', () => {
 
   describe('subscribeToScales()', () => {
     beforeEach(() => {
-      abstractClass.chart = {
-        scales: new BehaviorSubject<any>(null),
-      } as any;
-      abstractClass.chart.scales$ = (
-        abstractClass.chart as any
-      ).scales.asObservable();
       spyOn(abstractClass, 'drawMarks');
     });
 
@@ -130,7 +120,7 @@ describe('XyPrimaryMarks abstract class', () => {
       });
       it('sets scales to the emitted value from the subscription', () => {
         abstractClass.subscribeToScales();
-        (abstractClass.chart as any).scales.next({
+        abstractClass.chartScales.updateScales({
           x: 'test x' as any,
           y: 'test y' as any,
           useTransition: true,
@@ -143,7 +133,7 @@ describe('XyPrimaryMarks abstract class', () => {
       });
       it('calls drawMarks once with the correct values', () => {
         abstractClass.subscribeToScales();
-        (abstractClass.chart as any).scales.next({
+        abstractClass.chartScales.updateScales({
           x: 'test x' as any,
           y: 'test y' as any,
           useTransition: true,
@@ -166,11 +156,11 @@ describe('XyPrimaryMarks abstract class', () => {
 
   describe('getTransitionDuration', () => {
     beforeEach(() => {
-      abstractClass.chart.config = {
-        transitionDuration: 123,
-      } as any;
+      abstractClass.layout.setConfig(
+        new VicChartConfigBuilder().transitionDuration(123).getConfig()
+      );
     });
-    it('returns chart.transitionDuration if useTransition is true', () => {
+    it("returns the chart's transitionDuration if useTransition is true", () => {
       abstractClass.scales = {
         useTransition: true,
       } as any;

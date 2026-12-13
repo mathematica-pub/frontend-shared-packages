@@ -12,9 +12,8 @@ export interface MapChartAttributeProperties<Datum> {
  * Controls the attribute data scale and config shared by a map chart and any content
  *  projected into it.
  *
- * Provided at the chart component level. State is held in a signal;
- *  `attributeProperties$` is a synchronous view of that signal, which emits on
- *  subscription and on every update. Both properties are undefined until the first update.
+ * Provided at the chart component level. Both properties are undefined until the first
+ *  update.
  */
 @Injectable()
 export class MapChartScalesService<Datum> {
@@ -29,7 +28,14 @@ export class MapChartScalesService<Datum> {
 
   readonly attributeProperties = this._attributeProperties.asReadonly();
 
-  // Updates are deliberately not de-duplicated: each one must trigger a redraw.
+  /**
+   * A synchronous view of `attributeProperties`, for marks that must draw on each update.
+   *  Emits on subscription, then on every update, including one that changes nothing. Use
+   *  `attributeProperties` for anything whose rendering depends only on the current state.
+   *
+   * An effect on `attributeProperties` is not equivalent: it would draw during the next
+   *  change detection pass rather than during the update, and once for several updates.
+   */
   readonly attributeProperties$: Observable<
     MapChartAttributeProperties<Datum>
   > = this.stateChanged.pipe(map(() => untracked(this.attributeProperties)));
@@ -42,7 +48,8 @@ export class MapChartScalesService<Datum> {
         config: properties.config,
         scale: properties.scale,
       });
-      this.stateChanged.next();
+      // Untracked so that an effect calling this does not depend on what subscribers read.
+      untracked(() => this.stateChanged.next());
     });
   }
 }

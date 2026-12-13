@@ -28,7 +28,7 @@ export abstract class PrimaryMarks<
   destroyRef = inject(DestroyRef);
 
   /**
-   * This method sets creates and sets scales on ChartComponent. Any methods that require ranges
+   * This method creates scales and sets them on the chart's scales service. Any methods that require ranges
    * to create the scales should be called from this method. Methods called from here should not
    * require scales.
    *

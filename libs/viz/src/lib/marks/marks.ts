@@ -1,9 +1,8 @@
-import { Directive, OnChanges, SimpleChanges } from '@angular/core';
+import { Directive, OnChanges, SimpleChanges, inject } from '@angular/core';
 import { NgOnChangesUtilities } from 'vizmarks-app-kit';
-import { Chart } from '../charts';
+import { ChartLayoutService } from '../charts/chart/chart-layout.service';
 
 export interface IMarks {
-  chart: Chart;
   /**
    * drawMarks method
    *
@@ -11,7 +10,7 @@ export interface IMarks {
    * called from here should use scale.domain() or scale.range() to obtain those values
    * rather than this.config.dimension.domain or this.ranges.dimension.
    *
-   * This method is called when scales emit from ChartComponent.
+   * This method is called when the chart's scales service emits scales.
    */
   drawMarks: () => void;
   /**
@@ -24,7 +23,8 @@ export interface IMarks {
 
 @Directive()
 export abstract class Marks implements IMarks, OnChanges {
-  chart: Chart;
+  readonly layout = inject(ChartLayoutService);
+
   abstract drawMarks(): void;
   abstract getTransitionDuration(): number;
   abstract initFromConfig(): void;

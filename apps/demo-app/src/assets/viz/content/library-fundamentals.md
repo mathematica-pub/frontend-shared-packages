@@ -12,8 +12,8 @@ the `Map Chart` (for charts that draw geographies with a projection).
 To create a functional visualization, a user must also provide one `PrimaryMarks` component within a
 `ChartComponent` projection slot. `PrimaryMarks` components are selected components within the
 library that not only draw marks based on user-provided data and configuration specifications, but
-that also set the scales on the `ChartComponent`, using either the provided data or any custom
-domain values a user provides in the configuration.
+that also set the chart's scales, using either the provided data or any custom domain values a user
+provides in the configuration.
 
 Examples of `PrimaryMarks` components include `Bars`, `Lines`, `Geographies`, `Stacked Areas`, and
 `Stacked Bars`.
@@ -34,15 +34,25 @@ objects.
 
 However, users can also add additional marks/svg elements to the chart by adding additional
 components (or svg code) in the `ChartComponents` projection slots. Any component used inside the
-`ChartComponent` will have access to the scales on the Chart, and can draw additional elements in
-the svg using those scales.
+`ChartComponent` can inject the chart's scales service, and can draw additional elements in the svg
+using those scales. In an `XyChartComponent`, inject `XyChartScalesService` and read its `scales`
+signal:
 
-The library provides users with an abstract `AuxMarks` class that with automatically subscribe to
-the chart scales and call an abstract `drawMarks` method when the scales update. Users can extend
-this class to create their own components, and the library also provides several premade `AuxMarks`
-components that provide common visualization functionality, such as drawing a rule to mark a
-specific quantitative value. Data can be used to generate svg elements in `AuxMarks` components as
-well, but that data will not affect the global scales at the chart level.
+```ts
+export class MyCustomComponent {
+  protected readonly scales = inject(XyChartScalesService).scales;
+}
+```
+
+The signal's value is `null` until the `PrimaryMarks` component has set the scales.
+
+The library provides users with abstract `XyAuxMarks` and `VicMapAuxMarks` classes that will
+automatically subscribe to the chart's scales and call an abstract `drawMarks` method when the
+scales update. Users can extend these classes to create their own components, and the library also
+provides several premade `AuxMarks` components that provide common visualization functionality, such
+as drawing a rule to mark a specific quantitative value. Data can be used to generate svg elements
+in `AuxMarks` components as well, but that data will not affect the global scales at the chart
+level.
 
 ### Providing configurations
 
@@ -198,8 +208,8 @@ as well as multiple `PrimaryMarks` components, such as `BarsComponent`, `LinesCo
 A `Chart` component contains a single `<div>` that wraps a single `<svg>`, with content projection
 slots before and after the `<div>`, and between the opening and closing tags of the `<svg>`.
 
-The D3 scales used to create the visualization are properties of the `Chart` component, and are used
-to scale the svg dynamically with the dimensions of the wrapper `<div>`.
+The D3 scales used to create the visualization are held in a service that the `Chart` component
+provides, and are used to scale the svg dynamically with the dimensions of the wrapper `<div>`.
 
 Those scales, however, are set using the data and instructions that the user provides in the
 `PrimaryMarks` component's `config` input property. All other Viz Components (or user-developed

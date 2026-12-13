@@ -89,8 +89,8 @@ export function quantitativeAxisMixin<
       return (
         this.config.ticks.count ||
         this.config.getNumTicksBySpacing(this.config.ticks.spacing, {
-          height: this.chart.config.height,
-          width: this.chart.config.width,
+          height: this.layout.configuredHeight(),
+          width: this.layout.configuredWidth(),
         })
       );
     }

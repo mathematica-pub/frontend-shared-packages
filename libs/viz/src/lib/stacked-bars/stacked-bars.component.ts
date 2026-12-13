@@ -8,7 +8,6 @@ import {
 import { BaseType, SeriesPoint, Transition, select } from 'd3';
 import { Selection } from 'd3-selection';
 import { BarsComponent } from '../bars/bars.component';
-import { ChartComponent, XyChartComponent } from '../charts';
 import { DataValue } from '../core/types/values';
 import { VIC_PRIMARY_MARKS } from '../marks/primary-marks/primary-marks';
 import { StackedBarsConfig } from './config/stacked-bars-config';
@@ -39,7 +38,6 @@ export const STACKED_BARS = new InjectionToken<
   providers: [
     { provide: VIC_PRIMARY_MARKS, useExisting: StackedBarsComponent },
     { provide: STACKED_BARS, useExisting: StackedBarsComponent },
-    { provide: ChartComponent, useExisting: XyChartComponent },
   ],
   host: {
     '[class]': 'config.marksClass',
@@ -54,7 +52,7 @@ export class StackedBarsComponent<
   stackedBarGroups: StackedBarGroupSelection;
 
   override drawBars(transitionDuration: number): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .duration(transitionDuration) as Transition<SVGSVGElement, any, any, any>;

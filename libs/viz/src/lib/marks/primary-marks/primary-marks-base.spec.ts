@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { SimpleChange } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ChartLayoutService } from '../../charts/chart/chart-layout.service';
 import { PrimaryMarksStub } from '../../testing/stubs/primary-marks.stub';
 
 describe('PrimaryMarks abstract class', () => {
@@ -8,7 +9,7 @@ describe('PrimaryMarks abstract class', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [PrimaryMarksStub],
+      providers: [PrimaryMarksStub, ChartLayoutService],
     });
     abstractClass = TestBed.inject(PrimaryMarksStub);
   });

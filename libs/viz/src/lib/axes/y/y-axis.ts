@@ -61,7 +61,7 @@ export function yAxisMixin<
 
     initNumTicks(): number {
       // value mimics D3's default
-      const defaultNumTicks = this.chart.config.height / 50;
+      const defaultNumTicks = this.layout.configuredHeight() / 50;
       if (defaultNumTicks < 1) {
         return 1;
       } else {
@@ -87,11 +87,11 @@ export function yAxisMixin<
         rotate = 'rotate(-90)';
         x = config.offset.x * -1;
         y = config.offset.y;
-        y += (range[0] - range[1]) / 2 + +this.chart.config.margin.top;
+        y += (range[0] - range[1]) / 2 + +this.layout.margin().top;
         x +=
           this.config.side === 'left'
-            ? this.chart.config.margin.left
-            : this.chart.config.width;
+            ? this.layout.margin().left
+            : this.layout.configuredWidth();
         anchor = config.anchor || 'middle';
         alignmentBaseline =
           this.config.side === 'left' ? 'hanging' : 'baseline';
@@ -113,7 +113,7 @@ export function yAxisMixin<
         const edgeOffset = this.config.side === 'left' ? 1 : -1;
         const rotatedX = y * -1;
         const rotatedY =
-          this.config.side === 'left' ? x * -1 : this.chart.config.margin.right;
+          this.config.side === 'left' ? x * -1 : this.layout.margin().right;
 
         label.style('visibility', 'hidden');
 

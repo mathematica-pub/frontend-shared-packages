@@ -1,4 +1,4 @@
-@if(chart.scales$ | async; as scales) { @if(scales.x && scales.y) {
+@if(chartScales.scales(); as scales) { @if(scales.x && scales.y) {
 <svg:rect
   class="vic-xy-background"
   [attr.x]="scales.x.range()[0]"

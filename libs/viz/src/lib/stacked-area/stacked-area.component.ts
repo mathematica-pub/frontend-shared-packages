@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { area, select, Selection, Transition } from 'd3';
 import { BehaviorSubject, filter } from 'rxjs';
-import { ChartComponent, XyChartComponent, XyChartScales } from '../charts';
+import { XyChartScales } from '../charts';
 import { GenericScale } from '../core';
 import { DataValue } from '../core/types/values';
 import { ValueUtilities } from '../core/utilities/values';
@@ -56,7 +56,6 @@ export type StackedAreaSelection<CategoricalDomain> = Selection<
   providers: [
     { provide: VIC_PRIMARY_MARKS, useExisting: StackedAreaComponent },
     { provide: STACKED_AREA, useExisting: StackedAreaComponent },
-    { provide: ChartComponent, useExisting: XyChartComponent },
   ],
   host: {
     '[class]': 'config.marksClass',
@@ -95,7 +94,7 @@ export class StackedAreaComponent<
     const y = this.config.y.getScaleFromRange(this.ranges.y);
     this.scales.color = this.config.color.getScale();
     this.zone.run(() => {
-      this.chart.updateScales({
+      this.chartScales.updateScales({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         x: x as unknown as GenericScale<any, any>,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -122,7 +121,7 @@ export class StackedAreaComponent<
   }
 
   drawAreas(transitionDuration: number): void {
-    const t = select(this.chart.svgRef.nativeElement)
+    const t = select(this.layout.svgElement())
       .transition()
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       .duration(transitionDuration) as Transition<SVGSVGElement, any, any, any>;
@@ -197,7 +196,7 @@ export class StackedAreaComponent<
         yChartBottom: this.scales.y.range()[1],
       },
       hoveredAreaDatum: data[categoryIndex],
-      origin: this.chart.svgRef.nativeElement,
+      origin: this.layout.svgElement(),
     };
   }
 

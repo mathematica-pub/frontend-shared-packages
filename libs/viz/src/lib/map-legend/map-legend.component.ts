@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -9,7 +8,7 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { MapChartComponent } from '../charts/map-chart/map-chart.component';
+import { MapChartScalesService } from '../charts/map-chart/map-chart-scales.service';
 import { Orientation, Side } from '../core/types/layout';
 import { BinStrategy } from '../geographies/config/layers/attribute-data-layer/dimensions/attribute-data-bin-enums';
 import { ContinuousLegendComponent } from './continuous-legend/continuous-legend.component';
@@ -26,11 +25,7 @@ export enum VicLegendType {
   templateUrl: './map-legend.component.html',
   styleUrls: ['./map-legend.component.scss'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [
-    CommonModule,
-    ContinuousLegendComponent,
-    DiscontinuousLegendComponent,
-  ],
+  imports: [ContinuousLegendComponent, DiscontinuousLegendComponent],
 })
 export class MapLegendComponent<Datum> implements OnInit {
   @Input() width: number;
@@ -42,7 +37,9 @@ export class MapLegendComponent<Datum> implements OnInit {
   canvasRef: ElementRef<HTMLCanvasElement>;
   legendType: keyof typeof VicLegendType;
   orientation: keyof typeof Orientation;
-  chart = inject(MapChartComponent<Datum>);
+  protected readonly chartScales = inject<MapChartScalesService<Datum>>(
+    MapChartScalesService
+  );
   destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {

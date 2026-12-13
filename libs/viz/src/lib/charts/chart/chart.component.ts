@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import {
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   ElementRef,
@@ -11,12 +12,10 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgOnChangesUtilities } from 'vizmarks-app-kit';
-import { Observable } from 'rxjs';
-import { Dimensions, ElementSpacing } from '../../core/types/layout';
-import { Chart } from './chart';
-import { ChartLayoutService, Ranges } from './chart-layout.service';
-import { CHART } from './chart.token';
+import { ElementSpacing } from '../../core/types/layout';
+import { ChartLayoutService } from './chart-layout.service';
 import { ScalingStrategy, VicChartConfigBuilder } from './config/chart-builder';
 import { ChartConfig } from './config/chart-config';
 
@@ -54,39 +53,21 @@ export interface ReactiveConfig {
   selector: 'vic-chart',
   templateUrl: './chart.component.html',
   styleUrls: ['./chart.component.scss'],
-  providers: [
-    { provide: CHART, useExisting: ChartComponent },
-    ChartLayoutService,
-  ],
+  providers: [ChartLayoutService],
   host: {
     class: 'vic-chart',
   },
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [CommonModule],
 })
-export class ChartComponent implements Chart, OnInit, OnChanges {
+export class ChartComponent implements OnInit, OnChanges {
   @Input() config: ChartConfig = new VicChartConfigBuilder().getConfig();
   @ViewChild('div', { static: true }) divRef: ElementRef<HTMLDivElement>;
   @ViewChild('svg', { static: true }) svgRef: ElementRef<SVGSVGElement>;
 
   protected readonly layout = inject(ChartLayoutService);
-
-  config$: Observable<ChartConfig> = this.layout.config$;
-  protected readonly strategy$: Observable<ScalingStrategy> =
-    this.layout.strategy$;
-  protected readonly widthCfg$: Observable<number | null> =
-    this.layout.widthCfg$;
-  protected readonly minWidthCfg$: Observable<number | null> =
-    this.layout.minWidthCfg$;
-  protected readonly heightCfg$: Observable<number | null> =
-    this.layout.heightCfg$;
-  protected readonly marginCfg$: Observable<ElementSpacing> =
-    this.layout.margin$;
-  protected readonly svgDimensions$: Observable<Dimensions> =
-    this.layout.svgDimensions$;
-  readonly ranges$: Observable<Ranges> = this.layout.ranges$;
-
-  protected destroyRef = inject(DestroyRef);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
 
   ngOnChanges(changes: SimpleChanges): void {
     if (NgOnChangesUtilities.inputObjectChanged(changes, 'config')) {
@@ -99,9 +80,11 @@ export class ChartComponent implements Chart, OnInit, OnChanges {
       this.divRef.nativeElement,
       this.svgRef.nativeElement
     );
-  }
-
-  getViewBoxScale(): { x: number; y: number } {
-    return this.layout.getViewBoxScale();
+    // Marks and axes keep what they draw in plain fields, which their host bindings read
+    //  (for example an axis's `translate`). Those bindings belong to the view that declares
+    //  the chart, so that view must be checked when a resize changes the ranges.
+    this.layout.ranges$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.changeDetectorRef.markForCheck());
   }
 }

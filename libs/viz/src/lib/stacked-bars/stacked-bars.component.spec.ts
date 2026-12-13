@@ -2,7 +2,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ChartLayoutService } from '../charts/chart/chart-layout.service';
 import { XyChartScalesService } from '../charts/xy-chart/xy-chart-scales.service';
-import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { StackedBarsComponent } from './stacked-bars.component';
 
 describe('StackedBarsComponent', () => {
@@ -12,7 +11,7 @@ describe('StackedBarsComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [StackedBarsComponent],
-      providers: [XyChartComponent, ChartLayoutService, XyChartScalesService],
+      providers: [ChartLayoutService, XyChartScalesService],
     }).compileComponents();
   });
 

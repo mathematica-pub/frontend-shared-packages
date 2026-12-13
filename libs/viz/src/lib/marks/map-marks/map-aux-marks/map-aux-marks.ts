@@ -1,7 +1,7 @@
 import { DestroyRef, Directive, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { MapChartComponent } from '../../../charts';
+import { MapChartScalesService } from '../../../charts/map-chart/map-chart-scales.service';
 import { VicAttributeDataDimensionConfig } from '../../../geographies';
 import { AuxMarks } from '../../aux-marks/aux-marks';
 import { MarksConfig } from '../../config/marks-config';
@@ -14,7 +14,9 @@ export abstract class VicMapAuxMarks<Datum, TMarksConfig extends MarksConfig>
   attributeDataConfig: VicAttributeDataDimensionConfig<Datum>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   attributeDataScale: any;
-  public override chart = inject(MapChartComponent);
+  readonly chartScales = inject<MapChartScalesService<Datum>>(
+    MapChartScalesService
+  );
   destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
@@ -22,7 +24,7 @@ export abstract class VicMapAuxMarks<Datum, TMarksConfig extends MarksConfig>
   }
 
   subscribeToAttributeDataProperties(): void {
-    this.chart.attributeProperties$
+    this.chartScales.attributeProperties$
       .pipe(
         takeUntilDestroyed(this.destroyRef),
         filter((properties) => !!properties.scale && !!properties.config)
@@ -35,6 +37,6 @@ export abstract class VicMapAuxMarks<Datum, TMarksConfig extends MarksConfig>
   }
 
   getTransitionDuration(): number {
-    return this.chart.config.transitionDuration;
+    return this.layout.transitionDuration();
   }
 }
