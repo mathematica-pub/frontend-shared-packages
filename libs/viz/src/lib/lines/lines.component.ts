@@ -4,7 +4,6 @@ import {
   ElementRef,
   inject,
   InjectionToken,
-  NgZone,
   ViewEncapsulation,
 } from '@angular/core';
 import { area, line, map, select, Transition } from 'd3';
@@ -90,7 +89,6 @@ export class LinesComponent<Datum> extends VicXyPrimaryMarks<
     color: undefined,
     useTransition: undefined,
   };
-  private zone = inject(NgZone);
   protected elRef = inject<ElementRef<SVGGElement>>(ElementRef);
 
   get class(): Record<LinesSvgElements, string> {
@@ -107,14 +105,12 @@ export class LinesComponent<Datum> extends VicXyPrimaryMarks<
     const x = this.config.x.getScaleFromRange(this.ranges.x);
     const y = this.config.y.getScaleFromRange(this.ranges.y);
     this.scales.color = this.config.stroke.color.getScale();
-    this.zone.run(() => {
-      this.chartScales.updateScales({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        x: x as unknown as GenericScale<any, any>,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        y: y as unknown as GenericScale<any, any>,
-        useTransition,
-      });
+    this.chartScales.updateScales({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      x: x as unknown as GenericScale<any, any>,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      y: y as unknown as GenericScale<any, any>,
+      useTransition,
     });
   }
 

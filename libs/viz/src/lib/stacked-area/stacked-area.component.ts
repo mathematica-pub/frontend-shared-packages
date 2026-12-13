@@ -4,7 +4,6 @@ import {
   ElementRef,
   inject,
   InjectionToken,
-  NgZone,
 } from '@angular/core';
 import { area, select, Selection, Transition } from 'd3';
 import { BehaviorSubject, filter } from 'rxjs';
@@ -81,7 +80,6 @@ export class StackedAreaComponent<
     useTransition: undefined,
   };
   protected elRef = inject<ElementRef<SVGSVGElement>>(ElementRef);
-  private zone = inject(NgZone);
 
   get class(): Record<StackedAreaSvgElements, string> {
     return {
@@ -93,14 +91,12 @@ export class StackedAreaComponent<
     const x = this.config.x.getScaleFromRange(this.ranges.x);
     const y = this.config.y.getScaleFromRange(this.ranges.y);
     this.scales.color = this.config.color.getScale();
-    this.zone.run(() => {
-      this.chartScales.updateScales({
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        x: x as unknown as GenericScale<any, any>,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        y: y as unknown as GenericScale<any, any>,
-        useTransition,
-      });
+    this.chartScales.updateScales({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      x: x as unknown as GenericScale<any, any>,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      y: y as unknown as GenericScale<any, any>,
+      useTransition,
     });
   }
 
