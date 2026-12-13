@@ -10,9 +10,6 @@ permissions:
   contents: write
   issues: write
 
-env:
-  SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL_VIC }}
-
 jobs:
   publish:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
@@ -21,19 +18,17 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
           filter: tree:0
 
       - name: Install Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org/
 
-      - name: Update npm
-        run: npm install -g npm@11.21.0
       - name: Install dependencies
         run: npm ci
         shell: bash
@@ -103,69 +98,59 @@ jobs:
           AWS_REGION: us-east-1
         run: npx nx release publish --access public --provenance
 
-      - name: Get published version
-        id: version
-        run: |
-          VERSION=$(node -p "require('./libs/viz/package.json').version")
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-        shell: bash
-
-      - name: Send Slack notification
-        if: success()
-        run: |
-          if ! curl --fail-with-body -X POST -H "Content-type: application/json" --data-raw "{
-            \"text\": \"📦 Packages v${{ steps.version.outputs.version }} have been published to npm!\",
-            \"blocks\": [
-              {
-                \"type\": \"section\",
-                \"text\": {
-                  \"type\": \"mrkdwn\",
-                  \"text\": \"📦 *Packages v${{ steps.version.outputs.version }}* have been published to npm!\"
-                }
-              },
-              {
-                \"type\": \"section\",
-                \"text\": {
-                  \"type\": \"mrkdwn\",
-                  \"text\": \"<https://github.com/stephanietuerk/vizmarks/blob/main/CHANGELOG.md|View CHANGELOG>\"
-                }
-              }
-            ]
-          }" "${{ env.SLACK_WEBHOOK_URL }}"; then
-            echo "::warning::Failed to send Slack notification, but release succeeded"
-          fi
-        shell: bash
-
   beta-release:
     if:
       github.event_name == 'issue_comment' && github.event.issue.pull_request &&
-      contains(github.event.comment.body, 'beta-release-bot:')
+      contains(github.event.comment.body, 'beta-release-bot:') &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association)
     name: Beta release package
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
     steps:
-      - name: Get PR branch
-        uses: xt0rted/pull-request-comment-branch@v2
-        id: comment-branch
+      # The comment body is untrusted: only read it from the environment, never
+      # interpolate it into a script.
+      - name: Set referenced package
+        env:
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          REFERENCED_PACKAGE=$(printf '%s\n' "$COMMENT_BODY" | tr -d '\r' | sed -n 's/^[[:space:]]*beta-release-bot:[[:space:]]*\(.*[^[:space:]]\)[[:space:]]*$/\1/p')
+          case "$REFERENCED_PACKAGE" in
+            viz | app-kit) ;;
+            *)
+              echo "::error::Expected exactly one line reading 'beta-release-bot: viz' or 'beta-release-bot: app-kit'"
+              exit 1
+              ;;
+          esac
+          echo "Referenced package: $REFERENCED_PACKAGE"
+          echo "REFERENCED_PACKAGE=$REFERENCED_PACKAGE" >> "$GITHUB_ENV"
+
+      - name: Get PR head commit
+        id: pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          PR_JSON=$(gh pr view "$PR_NUMBER" --json headRefOid,isCrossRepository)
+          if [ "$(jq -r '.isCrossRepository' <<< "$PR_JSON")" != "false" ]; then
+            echo "::error::Beta releases are not allowed from fork PRs"
+            exit 1
+          fi
+          HEAD_SHA=$(jq -r '.headRefOid' <<< "$PR_JSON")
+          echo "head_sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Checkout PR branch
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ steps.comment-branch.outputs.head_ref }}
+          ref: ${{ steps.pr.outputs.head_sha }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           registry-url: https://registry.npmjs.org/
-
-      - name: Set referenced package
-        run: |
-          REFERENCED_PACKAGE=$(echo "${{ github.event.comment.body }}" | sed -n 's/.*beta-release-bot: \([^)]*\).*/\1/p')
-          echo "Referenced package: $REFERENCED_PACKAGE"
-          echo "REFERENCED_PACKAGE=$REFERENCED_PACKAGE" >> $GITHUB_ENV
 
       - name: Confirm referenced package exists
         run: |
@@ -173,9 +158,6 @@ jobs:
             echo "Error: Directory ./libs/$REFERENCED_PACKAGE does not exist."
             exit 1
           fi
-
-      - name: Update npm
-        run: npm install -g npm@11.21.0
 
       - name: Install Dependencies
         run: npm ci
@@ -204,7 +186,7 @@ jobs:
           npm publish --tag beta --access public --provenance
 
       - name: Add comment to PR
-        uses: actions/github-script@v6
+        uses: actions/github-script@v9
         if: always()
         with:
           script: |
@@ -213,7 +195,7 @@ jobs:
             const success = '${{ job.status }}' === 'success';
             const pkg = process.env.REFERENCED_PACKAGE;
             const version = process.env.beta_version;
-            let body = `[${workflow} (${pkg})](${url}): ${success ? 'Succeeded ✅' : 'Failed ❌'}`;
+            let body = `[${workflow} (${pkg || 'no valid package specified'})](${url}): ${success ? 'Succeeded ✅' : 'Failed ❌'}`;
             if (success) {
               body = body + `\n\nTo install, run \`npm install ${pkg === 'viz' ? 'vizmarks' : 'vizmarks-' + pkg}@${version}\``;
             }

@@ -2,7 +2,9 @@ name: Testing, Linting, and Building
 
 on: [push]
 
-permissions: write-all
+permissions:
+  contents: read
+  actions: read # nx-set-shas looks up the last successful run on main
 
 jobs:
   runs-on-local-files:
@@ -11,14 +13,14 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
 
       - name: Verify published vizmarks packages are not in package.json
         run: |
@@ -40,23 +42,24 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: 24
-
-      - name: Upgrade npm to v11+
-        run: npm install -g npm@11.9.0
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Install Dependencies
         run: npm ci
 
+      - name: Set base and head SHAs for nx affected
+        uses: nrwl/nx-set-shas@v5
+
       - name: Lint affected apps and packages
-        run: npx nx affected -t lint --base=remotes/origin/main --head=HEAD
+        run: npx nx affected -t lint
 
   unit-test:
     runs-on: ubuntu-latest
@@ -64,23 +67,24 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: 24
-
-      - name: Upgrade npm to v11+
-        run: npm install -g npm@11.9.0
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Install Dependencies
         run: npm ci
 
+      - name: Set base and head SHAs for nx affected
+        uses: nrwl/nx-set-shas@v5
+
       - name: Unit test affected apps and packages
-        run: npx nx affected -t test --base=remotes/origin/main --head=HEAD
+        run: npx nx affected -t test
 
   cypress-test:
     runs-on: ubuntu-latest
@@ -88,25 +92,26 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: 24
-
-      - name: Upgrade npm to v11+
-        run: npm install -g npm@11.9.0
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Install Dependencies
         run: |
           npm --version
           npm ci
 
+      - name: Set base and head SHAs for nx affected
+        uses: nrwl/nx-set-shas@v5
+
       - name: Run cypress component tests
-        run: npx nx affected -t component-test --base=remotes/origin/main --head=HEAD --parallel=false --verbose --output-style=stream
+        run: npx nx affected -t component-test --parallel=false --verbose --output-style=stream
 
   build:
     runs-on: ubuntu-latest
@@ -114,20 +119,21 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
-          node-version: 24
-
-      - name: Upgrade npm to v11+
-        run: npm install -g npm@11.9.0
+          node-version-file: .nvmrc
+          cache: npm
 
       - name: Install Dependencies
         run: npm ci
 
+      - name: Set base and head SHAs for nx affected
+        uses: nrwl/nx-set-shas@v5
+
       - name: Build affected apps and packages
-        run: npx nx affected -t build --base=remotes/origin/main --head=HEAD
+        run: npx nx affected -t build
