@@ -42,11 +42,17 @@ export class VicChartConfigBuilder {
   }
 
   /**
-   * OPTIONAL. Explicitly sets the aspect ratio to use when scalingStrategy is 'responsive-width' and fixedHeight is false, or when scalingStrategy is 'viewbox'.
+   * OPTIONAL. Determines the aspect ratio (width / height) of the chart.
    *
-   * @param value - The aspect ratio (width / height) to use. If not called or called with null, a default value of 16/9 will be used. If maxWidth and maxHeight are set, aspect ratio will be derived from those values.
+   * If scaling strategy is 'responsive-width' or 'fixed', this value is used with maxWidth to set the height of the chart. Has no effect if maxHeight is set.
+   *
+   * If scaling strategy is 'viewbox', sets the aspect ratio of the viewBox, regardless of whether maxWidth or maxHeight are set.
+   *
+   * @param value - The aspect ratio (width / height) of the chart.
+   *
+   * If not called or called with `null`, a default value of 16/9 will be used.
    */
-  aspectRatio(value: number): this {
+  aspectRatio(value: number | null): this {
     this._aspectRatio = value;
     return this;
   }
@@ -93,13 +99,17 @@ export class VicChartConfigBuilder {
   }
 
   /**
-   * OPTIONAL. If scaling strategy is responsive-width or viewbox, sets the maximum width of the chart. In this case, this value is also used to determine the aspect ratio of the chart which will be maintained on resizing.
+   * OPTIONAL. Determines the maximum width of the chart, or its fixed width if scaling strategy is 'fixed'.
    *
-   * If scaling strategy is fixed, sets the fixed width of the chart.
+   * If scaling strategy is 'responsive-width' and maxHeight is set, this value is also used with maxHeight to determine the aspect ratio of the chart, which will be maintained on resizing unless fixedHeight is true.
    *
-   * @param value - The maximum width of the chart, in px. If chart size is static, the fixed width of the chart.
+   * If scaling strategy is 'viewbox', limits the width of the chart's container. The aspect ratio of the viewBox does not change.
    *
-   * If not called or called with `null`, a default value of 800 will be used.
+   * @param value - The maximum width of the chart, in px. If scaling strategy is 'fixed', the fixed width of the chart.
+   *
+   * If not called or called with `null`, a default value of 800 will be used if scaling strategy is 'responsive-width' or 'fixed'.
+   *
+   * If scaling strategy is 'viewbox', there is no default value, and the chart will fill the width of its parent.
    */
   maxWidth(value: number | null): this {
     this._width = value;
@@ -113,7 +123,9 @@ export class VicChartConfigBuilder {
    *
    * If scaling strategy is responsive-width or fixed and this value is larger than maxWidth, the two values are swapped.
    *
-   * @param value - The minimum width of the chart, in px. If not called or called with `null`, a default value of 320 will be used.
+   * @param value - The minimum width of the chart, in px. If not called or called with `null`, a default value of 320, or the value of maxWidth if it is smaller than 320, will be used if scaling strategy is responsive-width.
+   *
+   * If scaling strategy is fixed or viewbox, there is no default value, and no minimum width will be set.
    */
   minWidth(value: number | null): this {
     this._minWidth = value;
@@ -147,48 +159,62 @@ export class VicChartConfigBuilder {
   }
 
   getConfig(): ChartConfig {
-    this.validateBuilder();
+    const { aspectRatio, height, minWidth, width } = this.getResolvedSizing();
 
     return new ChartConfig({
-      aspectRatio: this._aspectRatio,
-      height: this._height,
+      aspectRatio,
+      height,
       isFixedHeight: this._fixedHeight,
       margin: this._margin,
-      minWidth: this._minWidth,
+      minWidth,
       scalingStrategy: this._scalingStrategy,
       transitionDuration: this._transitionDuration,
-      width: this._width,
+      width,
       viewBoxX: CHART_SIZE.viewBoxWidth,
       viewBoxY:
         CHART_SIZE.viewBoxWidth / (this._aspectRatio ?? CHART_SIZE.aspectRatio),
     });
   }
 
-  private validateBuilder(): void {
-    if (this._width === undefined || this._width === null) {
-      this._width =
-        this._scalingStrategy === 'viewbox' ? null : CHART_SIZE.scaledWidth;
+  /**
+   * Applies defaults to, and derives missing values from, the sizes set by the user.
+   *
+   * Does not change the builder, so that calculated values cannot affect later calls to getConfig.
+   */
+  private getResolvedSizing(): Pick<
+    ChartConfig,
+    'aspectRatio' | 'height' | 'minWidth' | 'width'
+  > {
+    if (this._scalingStrategy === 'viewbox') {
+      return {
+        aspectRatio: this._aspectRatio,
+        height: this._height ?? null,
+        minWidth: this._minWidth ?? null,
+        width: this._width ?? null,
+      };
     }
-    if (this._height === undefined || this._height === null) {
-      this._height =
-        this._scalingStrategy === 'viewbox'
-          ? null
-          : this._width / (this._aspectRatio ?? CHART_SIZE.aspectRatio);
-    }
-    if (this._minWidth === undefined || this._minWidth === null) {
-      this._minWidth =
-        this._scalingStrategy === 'viewbox' ? null : CHART_SIZE.minWidth;
-    }
-    if (this._scalingStrategy !== 'viewbox' && this._minWidth > this._width) {
-      const [oldMin, oldWidth] = [this._minWidth, this._width];
-      this._minWidth = oldWidth;
-      this._width = oldMin;
+
+    let width = this._width ?? CHART_SIZE.scaledWidth;
+    let minWidth =
+      this._minWidth ??
+      (this._scalingStrategy === 'responsive-width'
+        ? Math.min(CHART_SIZE.minWidth, width)
+        : null);
+    const height =
+      this._height ?? width / (this._aspectRatio ?? CHART_SIZE.aspectRatio);
+
+    if (minWidth !== null && minWidth > width) {
       console.warn(
-        `[vic-chart] The configured minWidth (${oldMin}px) cannot be larger than the configured width (${oldWidth}px). The values have been swapped.`
+        `[vic-chart] The configured minWidth (${minWidth}px) cannot be larger than the configured width (${width}px). The values have been swapped.`
       );
+      [minWidth, width] = [width, minWidth];
     }
-    if (this._scalingStrategy === 'responsive-width' && !this._fixedHeight) {
-      this._aspectRatio = this._width / this._height;
-    }
+
+    const aspectRatio =
+      this._scalingStrategy === 'responsive-width' && !this._fixedHeight
+        ? width / height
+        : this._aspectRatio;
+
+    return { aspectRatio, height, minWidth, width };
   }
 }
