@@ -4,8 +4,9 @@ import {
   Input,
   ViewEncapsulation,
 } from '@angular/core';
-import { scaleBand } from 'd3';
+import { ScaleBand, scaleBand } from 'd3';
 import { BarDatum, BARS, BarsComponent } from '../bars/bars.component';
+import { getBandwidth } from '../core/types/scale';
 import { DataValue } from '../core/types/values';
 import { VIC_PRIMARY_MARKS } from '../marks/primary-marks/primary-marks';
 import { GroupedBarsConfig } from './config/grouped-bars-config';
@@ -30,8 +31,7 @@ export class GroupedBarsComponent<
   TOrdinalValue extends DataValue,
 > extends BarsComponent<Datum, TOrdinalValue> {
   @Input('config') override config: GroupedBarsConfig<Datum, TOrdinalValue>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  groupScale: any;
+  groupScale: ScaleBand<string>;
 
   override drawMarks(): void {
     this.setGroupScale();
@@ -42,13 +42,11 @@ export class GroupedBarsComponent<
     if (this.config.dimensions.ordinal === 'x') {
       this.groupScale = scaleBand(this.config.color.calculatedDomain, [
         0,
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (this.scales.x as any).bandwidth(),
+        getBandwidth(this.scales.x),
       ]).padding(this.config.intraGroupPadding);
     } else {
       this.groupScale = scaleBand(this.config.color.calculatedDomain, [
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (this.scales.y as any).bandwidth(),
+        getBandwidth(this.scales.y),
         0,
       ]).padding(this.config.intraGroupPadding);
     }
@@ -59,7 +57,7 @@ export class GroupedBarsComponent<
   }
 
   override getBarXOrdinal(d: BarDatum<TOrdinalValue>): number {
-    return this.scales.x(d.ordinal) + this.groupScale(d.color);
+    return this.ordinalScale(d.ordinal) + this.groupScale(d.color);
   }
 
   override getBarY(d: BarDatum<TOrdinalValue>): number {
@@ -71,20 +69,18 @@ export class GroupedBarsComponent<
   }
 
   override getBarYOrdinal(d: BarDatum<TOrdinalValue>): number {
-    return this.scales.y(d.ordinal) + this.groupScale(d.color);
+    return this.ordinalScale(d.ordinal) + this.groupScale(d.color);
   }
 
   override getBarYQuantitative(d: BarDatum<TOrdinalValue>): number {
-    return this.scales.y(d.quantitative);
+    return this.quantitativeScale(d.quantitative);
   }
 
   override getBarWidthOrdinal(): number {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (this.groupScale as any).bandwidth();
+    return this.groupScale.bandwidth();
   }
 
   override getBarHeightOrdinal(): number {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    return (this.groupScale as any).bandwidth();
+    return this.groupScale.bandwidth();
   }
 }

@@ -8,6 +8,7 @@ import {
 import { BaseType, SeriesPoint, Transition, select } from 'd3';
 import { Selection } from 'd3-selection';
 import { BarsComponent } from '../bars/bars.component';
+import { getBandwidth } from '../core/types/scale';
 import { DataValue } from '../core/types/values';
 import { VIC_PRIMARY_MARKS } from '../marks/primary-marks/primary-marks';
 import { StackedBarsConfig } from './config/stacked-bars-config';
@@ -112,39 +113,43 @@ export class StackedBarsComponent<
 
   getStackElementX(datum: StackDatum): number {
     if (this.config.dimensions.ordinal === 'x') {
-      return this.scales.x(
-        this.config[this.config.dimensions.x].values[datum.i]
-      );
+      return this.ordinalScale(this.config.ordinal.values[datum.i]);
     } else {
-      return Math.min(this.scales.x(datum[0]), this.scales.x(datum[1]));
+      return Math.min(
+        this.quantitativeScale(datum[0]),
+        this.quantitativeScale(datum[1])
+      );
     }
   }
 
   getStackElementY(datum: StackDatum): number {
     if (this.config.dimensions.ordinal === 'x') {
-      return Math.min(this.scales.y(datum[0]), this.scales.y(datum[1]));
-    } else {
-      return this.scales.y(
-        this.config[this.config.dimensions.y].values[datum.i]
+      return Math.min(
+        this.quantitativeScale(datum[0]),
+        this.quantitativeScale(datum[1])
       );
+    } else {
+      return this.ordinalScale(this.config.ordinal.values[datum.i]);
     }
   }
 
   getStackElementWidth(datum: StackDatum): number {
     if (this.config.dimensions.ordinal === 'x') {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (this.scales.x as any).bandwidth();
+      return getBandwidth(this.scales.x);
     } else {
-      return Math.abs(this.scales.x(datum[0]) - this.scales.x(datum[1]));
+      return Math.abs(
+        this.quantitativeScale(datum[0]) - this.quantitativeScale(datum[1])
+      );
     }
   }
 
   getStackElementHeight(datum: StackDatum): number {
     if (this.config.dimensions.ordinal === 'x') {
-      return Math.abs(this.scales.y(datum[0]) - this.scales.y(datum[1]));
+      return Math.abs(
+        this.quantitativeScale(datum[0]) - this.quantitativeScale(datum[1])
+      );
     } else {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (this.scales.y as any).bandwidth();
+      return getBandwidth(this.scales.y);
     }
   }
 

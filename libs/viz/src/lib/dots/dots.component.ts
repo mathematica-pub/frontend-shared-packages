@@ -8,12 +8,12 @@ import {
 import { select } from 'd3';
 import { Selection } from 'd3-selection';
 import { BehaviorSubject, filter } from 'rxjs';
-import { XyChartScales } from '../charts/xy-chart/xy-chart-scales.service';
 import { DataValue, GenericScale } from '../core';
 import { ValueUtilities } from '../core/utilities/values';
 import { NumberDimension } from '../data-dimensions/continuous-quantitative/number-dimension/number-dimension';
 import { DataDimension } from '../data-dimensions/dimension';
 import { VIC_PRIMARY_MARKS } from '../marks/primary-marks/primary-marks';
+import { XyMarkScales } from '../marks/xy-marks/xy-marks';
 import { VicXyPrimaryMarks } from '../marks/xy-marks/xy-primary-marks/xy-primary-marks';
 import { DotsConfig } from './config/dots-config';
 
@@ -85,7 +85,7 @@ export class DotsComponent<Datum> extends VicXyPrimaryMarks<
     fill: GenericScale<any, any>;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     radius: GenericScale<any, any>;
-  } & XyChartScales = {
+  } & XyMarkScales<DataValue, DataValue> = {
     fill: undefined,
     radius: undefined,
     x: undefined,
@@ -107,10 +107,8 @@ export class DotsComponent<Datum> extends VicXyPrimaryMarks<
     this.scales.fill = this.config.fill.getScale();
     this.scales.radius = this.config.radius.getScale();
     this.chartScales.updateScales({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      x: x as unknown as GenericScale<any, any>,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      y: y as unknown as GenericScale<any, any>,
+      x,
+      y,
       useTransition,
     });
   }

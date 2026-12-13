@@ -7,11 +7,11 @@ import {
 } from '@angular/core';
 import { area, select, Selection, Transition } from 'd3';
 import { BehaviorSubject, filter } from 'rxjs';
-import { XyChartScales } from '../charts';
 import { GenericScale } from '../core';
-import { DataValue } from '../core/types/values';
+import { ContinuousValue, DataValue } from '../core/types/values';
 import { ValueUtilities } from '../core/utilities/values';
 import { VIC_PRIMARY_MARKS } from '../marks/primary-marks/primary-marks';
+import { XyMarkScales } from '../marks/xy-marks/xy-marks';
 import { VicXyPrimaryMarks } from '../marks/xy-marks/xy-primary-marks/xy-primary-marks';
 import {
   StackedAreaConfig,
@@ -73,7 +73,10 @@ export class StackedAreaComponent<
     new BehaviorSubject(null);
   stackedAreas$ = this.stackedAreas.asObservable().pipe(filter((s) => !!s));
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  override scales: { color: GenericScale<any, any> } & XyChartScales = {
+  override scales: { color: GenericScale<any, any> } & XyMarkScales<
+    ContinuousValue,
+    number
+  > = {
     x: undefined,
     y: undefined,
     color: undefined,
@@ -92,10 +95,8 @@ export class StackedAreaComponent<
     const y = this.config.y.getScaleFromRange(this.ranges.y);
     this.scales.color = this.config.color.getScale();
     this.chartScales.updateScales({
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      x: x as unknown as GenericScale<any, any>,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      y: y as unknown as GenericScale<any, any>,
+      x,
+      y,
       useTransition,
     });
   }

@@ -1,16 +1,22 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Injectable, NgZone, inject, signal, untracked } from '@angular/core';
 import { BehaviorSubject, Observable, filter, map } from 'rxjs';
-import { GenericScale } from '../../core';
+import { PositionScale } from '../../core';
 
 export enum XyContentScale {
   x = 'x',
   y = 'y',
 }
 
+/**
+ * The scales shared by an XY chart and any content projected into it.
+ *
+ * The domains are erased because the service does not know which values a chart's marks put
+ *  on each axis. Consumers narrow them where they do know, as marks do with `XyMarkScales`.
+ */
 export interface XyChartScales {
-  [XyContentScale.x]: GenericScale<any, any>;
-  [XyContentScale.y]: GenericScale<any, any>;
+  [XyContentScale.x]: PositionScale<any>;
+  [XyContentScale.y]: PositionScale<any>;
   useTransition: boolean;
 }
 

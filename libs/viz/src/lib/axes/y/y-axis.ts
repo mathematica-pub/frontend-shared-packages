@@ -35,11 +35,11 @@ export function yAxisMixin<
         : this.getRightTranslate(range);
     }
 
-    getLeftTranslate(range: [number, number]): number {
+    getLeftTranslate(range: number[]): number {
       return range[0];
     }
 
-    getRightTranslate(range: [number, number]): number {
+    getRightTranslate(range: number[]): number {
       return range[1];
     }
 
