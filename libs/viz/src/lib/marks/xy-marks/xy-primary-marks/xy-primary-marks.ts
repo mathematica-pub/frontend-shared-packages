@@ -63,6 +63,7 @@ export abstract class VicXyPrimaryMarks<
         this.scales.y = scales.y;
         this.scales.useTransition = scales.useTransition;
         this.drawMarks();
+        this.changeDetectorRef.markForCheck();
       });
   }
 

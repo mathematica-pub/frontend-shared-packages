@@ -34,6 +34,7 @@ export abstract class XyAuxMarks<
       .subscribe((scales): void => {
         this.scales = scales;
         this.drawMarks();
+        this.changeDetectorRef.markForCheck();
       });
   }
 

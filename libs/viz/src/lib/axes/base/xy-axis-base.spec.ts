@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ElementRef } from '@angular/core';
+import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ChartLayoutService, XyChartScalesService } from 'vizmarks';
 import { XyAxisStub } from '../../testing/stubs/xy-axis.stub';
@@ -23,6 +23,7 @@ describe('the XyAxis abstract class', () => {
         ChartLayoutService,
         XyChartScalesService,
         { provide: ElementRef, useValue: mockElementRef },
+        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
       ],
     });
     abstractClass = TestBed.inject(XyAxisStub);

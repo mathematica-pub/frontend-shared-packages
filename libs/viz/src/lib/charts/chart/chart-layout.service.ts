@@ -159,9 +159,9 @@ export class ChartLayoutService {
    *  needs the latest value.
    *
    * An effect on `ranges` is not equivalent: effects run later in change detection and
-   *  coalesce writes. If a chart's size and its marks' config change together, the marks
-   *  must draw twice, first without a transition for the new ranges and then with one for
-   *  the new data. With effects they draw once, and the transition is lost.
+   *  coalesce writes. If an XY chart's size and its marks' config change together, the
+   *  marks must draw twice, first without a transition for the new ranges and then with one
+   *  for the new data. With effects they draw once, and the transition is lost.
    */
   readonly ranges$: Observable<Ranges> = this.fromState(this.ranges).pipe(
     shareReplay(1)

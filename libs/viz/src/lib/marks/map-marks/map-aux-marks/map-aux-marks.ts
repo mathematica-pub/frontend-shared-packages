@@ -33,6 +33,7 @@ export abstract class VicMapAuxMarks<Datum, TMarksConfig extends MarksConfig>
         this.attributeDataConfig = properties.config;
         this.attributeDataScale = properties.scale;
         this.drawMarks();
+        this.changeDetectorRef.markForCheck();
       });
   }
 

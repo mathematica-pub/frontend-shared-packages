@@ -9,7 +9,8 @@ furnish data and draw shapes based on that data.
 
 #### Required properties
 
-- chart: Chart;
+- layout: ChartLayoutService;
+- chartScales: XyChartScalesService | MapChartScalesService;
 - config: VicDataMarksConfig;
 - ranges: Ranges;
 
@@ -66,9 +67,10 @@ A component that draws with D3 has to respond to each update separately, because
 can call for different kinds of draw. These components extend a marks base class, which subscribes
 to `ranges$` and `scales$` (or `attributeProperties$`). Those observables emit synchronously, once
 per update. When a chart's size and its data change together, the marks receive two updates in one
-change detection pass: the first draws immediately at the new size, and the second transitions to
-the new data. An effect on the signal would run once, with the final scales only, and the transition
-would be lost.
+change detection pass. In an XY chart, the first draws immediately at the new size, and the second
+transitions to the new data. An effect on the signal would run once, with the final scales only, and
+the transition would be lost. (Marks in a map chart also draw twice, but both draws use the chart's
+transition duration.)
 
 Additional components akin to the AxisComponent in the chart can be added ad nauseum, and make use
 of the updated scales that emit from the scales service, but that are set from the

@@ -1,4 +1,5 @@
 /* eslint-disable  @typescript-eslint/no-explicit-any */
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ChartLayoutService } from '../../../charts/chart/chart-layout.service';
 import { VicChartConfigBuilder } from '../../../charts/chart/config/chart-builder';
@@ -10,7 +11,12 @@ describe('XyPrimaryMarks abstract class', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [XyPrimaryMarksStub, ChartLayoutService, XyChartScalesService],
+      providers: [
+        XyPrimaryMarksStub,
+        ChartLayoutService,
+        XyChartScalesService,
+        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
+      ],
     });
     abstractClass = TestBed.inject(XyPrimaryMarksStub);
   });

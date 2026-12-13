@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { ChangeDetectorRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ChartLayoutService } from '../../../charts/chart/chart-layout.service';
 import { MapChartScalesService } from '../../../charts/map-chart/map-chart-scales.service';
@@ -13,6 +14,7 @@ describe('MapPrimaryMarks abstract class', () => {
         MapPrimaryMarksStub,
         ChartLayoutService,
         MapChartScalesService,
+        { provide: ChangeDetectorRef, useValue: { markForCheck: () => {} } },
       ],
     });
     abstractClass = TestBed.inject(MapPrimaryMarksStub);

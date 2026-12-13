@@ -43,6 +43,7 @@ export abstract class MapPrimaryMarks<
         } else {
           this.initFromConfig();
         }
+        this.changeDetectorRef.markForCheck();
       });
   }
 
@@ -56,6 +57,7 @@ export abstract class MapPrimaryMarks<
         this.attributeDataConfig = properties.config;
         this.attributeDataScale = properties.scale;
         this.drawMarks();
+        this.changeDetectorRef.markForCheck();
       });
   }
 

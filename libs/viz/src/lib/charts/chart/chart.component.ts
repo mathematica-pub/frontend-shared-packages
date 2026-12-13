@@ -1,8 +1,6 @@
 import { CommonModule } from '@angular/common';
 import {
-  ChangeDetectorRef,
   Component,
-  DestroyRef,
   ElementRef,
   Input,
   OnChanges,
@@ -12,7 +10,6 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NgOnChangesUtilities } from 'vizmarks-app-kit';
 import { ElementSpacing } from '../../core/types/layout';
 import { ChartLayoutService } from './chart-layout.service';
@@ -66,8 +63,6 @@ export class ChartComponent implements OnInit, OnChanges {
   @ViewChild('svg', { static: true }) svgRef: ElementRef<SVGSVGElement>;
 
   protected readonly layout = inject(ChartLayoutService);
-  private readonly changeDetectorRef = inject(ChangeDetectorRef);
-  private readonly destroyRef = inject(DestroyRef);
 
   ngOnChanges(changes: SimpleChanges): void {
     if (NgOnChangesUtilities.inputObjectChanged(changes, 'config')) {
@@ -80,11 +75,5 @@ export class ChartComponent implements OnInit, OnChanges {
       this.divRef.nativeElement,
       this.svgRef.nativeElement
     );
-    // Marks and axes keep what they draw in plain fields, which their host bindings read
-    //  (for example an axis's `translate`). Those bindings belong to the view that declares
-    //  the chart, so that view must be checked when a resize changes the ranges.
-    this.layout.ranges$
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.changeDetectorRef.markForCheck());
   }
 }

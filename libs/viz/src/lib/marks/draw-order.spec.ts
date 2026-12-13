@@ -69,6 +69,34 @@ function xAxisConfig(count: number) {
 }
 
 @Component({
+  selector: 'vic-test-wrapped-axis',
+  template: `<svg:g vic-x-quantitative-axis [config]="config"></svg:g>`,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [VicXyAxisModule],
+})
+class WrappedAxisComponent {
+  config = xAxisConfig(5);
+}
+
+@Component({
+  selector: 'vic-test-wrapped-axis-chart',
+  template: `
+    <vic-xy-chart [config]="chartConfig">
+      <ng-container svg-elements>
+        <svg:g vic-primary-marks-bars [config]="barsConfig"></svg:g>
+        <vic-test-wrapped-axis></vic-test-wrapped-axis>
+      </ng-container>
+    </vic-xy-chart>
+  `,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [VicBarsModule, VicChartModule, WrappedAxisComponent],
+})
+class WrappedAxisChartComponent {
+  chartConfig = chartConfig(600);
+  barsConfig = barsConfig(10);
+}
+
+@Component({
   selector: 'vic-test-xy-draw-order',
   template: `
     <vic-xy-chart [config]="chartConfig()">
@@ -218,6 +246,19 @@ describe('draw order in an XyChart', () => {
     expect(axis.getAttribute('transform')).toBe('translate(0, 270)');
   });
 
+  it("updates an axis's host bindings when scales are updated directly", () => {
+    const scales = fixture.debugElement
+      .query(By.directive(XyChartComponent))
+      .injector.get(XyChartScalesService);
+    const axis = fixture.nativeElement.querySelector(
+      '[vic-x-quantitative-axis]'
+    );
+    const y = (scales.scales().y as any).copy().range([200, 10]);
+    scales.updateScales({ y });
+    fixture.detectChanges();
+    expect(axis.getAttribute('transform')).toBe('translate(0, 200)');
+  });
+
   it('redraws synchronously for every updateScales call, even an unchanged one', () => {
     const scales = fixture.debugElement
       .query(By.directive(XyChartComponent))
@@ -235,6 +276,23 @@ describe('draw order in an XyChart', () => {
       'bars range=580 domain=10 duration=0',
       'y-axis range=580 domain=10 duration=0',
     ]);
+  });
+});
+
+describe('an axis declared by an OnPush component inside an XyChart', () => {
+  it('updates its host bindings when ranges change', () => {
+    const fixture = TestBed.createComponent(WrappedAxisChartComponent);
+    fixture.detectChanges();
+    const layout = fixture.debugElement
+      .query(By.directive(XyChartComponent))
+      .injector.get(ChartLayoutService);
+    const axis = fixture.nativeElement.querySelector(
+      '[vic-x-quantitative-axis]'
+    );
+    expect(axis.getAttribute('transform')).toBe('translate(0, 370)');
+    layout.setConfig({ ...layout.config(), height: 300 });
+    fixture.detectChanges();
+    expect(axis.getAttribute('transform')).toBe('translate(0, 270)');
   });
 });
 
