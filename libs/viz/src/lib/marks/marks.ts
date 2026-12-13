@@ -6,7 +6,10 @@ import {
   inject,
 } from '@angular/core';
 import { NgOnChangesUtilities } from 'vizmarks-app-kit';
-import { ChartLayoutService } from '../charts/chart/chart-layout.service';
+import {
+  ChartLayoutReader,
+  ChartLayoutService,
+} from '../charts/chart/chart-layout.service';
 
 export interface IMarks {
   /**
@@ -29,7 +32,7 @@ export interface IMarks {
 
 @Directive()
 export abstract class Marks implements IMarks, OnChanges {
-  readonly layout = inject(ChartLayoutService);
+  readonly layout: ChartLayoutReader = inject(ChartLayoutService);
   /**
    * Marks keep what they draw in plain fields, which their host bindings may read (for
    *  example an axis's `translate`). Those bindings belong to the view that declares the

@@ -57,3 +57,9 @@ export class XyChartScalesService {
     });
   }
 }
+
+/**
+ * The parts of `XyChartScalesService` that auxiliary marks read. Leaves out `updateScales`,
+ *  which only primary marks call.
+ */
+export type XyChartScalesReader = Omit<XyChartScalesService, 'updateScales'>;

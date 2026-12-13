@@ -38,7 +38,7 @@ describe('MapAuxMarksBase abstract class', () => {
     });
     it('sets attributeDataConfig', () => {
       abstractClass.subscribeToAttributeDataProperties();
-      abstractClass.chartScales.updateAttributeProperties({
+      TestBed.inject(MapChartScalesService).updateAttributeProperties({
         scale: 'test scale',
         config: 'test config' as any,
       });
@@ -46,7 +46,7 @@ describe('MapAuxMarksBase abstract class', () => {
     });
     it('sets attributeDataScale', () => {
       abstractClass.subscribeToAttributeDataProperties();
-      abstractClass.chartScales.updateAttributeProperties({
+      TestBed.inject(MapChartScalesService).updateAttributeProperties({
         scale: 'test scale',
         config: 'test config' as any,
       });
@@ -54,7 +54,7 @@ describe('MapAuxMarksBase abstract class', () => {
     });
     it('calls drawMarks()', () => {
       abstractClass.subscribeToAttributeDataProperties();
-      abstractClass.chartScales.updateAttributeProperties({
+      TestBed.inject(MapChartScalesService).updateAttributeProperties({
         scale: 'test scale',
         config: 'test config' as any,
       });

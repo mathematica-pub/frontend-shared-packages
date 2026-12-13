@@ -262,7 +262,7 @@ describe('the QuantitativeAxis mixin', () => {
 
   describe('getNumTicks', () => {
     beforeEach(() => {
-      abstractClass.layout.setConfig(
+      TestBed.inject(ChartLayoutService).setConfig(
         new VicChartConfigBuilder().maxHeight(250).maxWidth(500).getConfig()
       );
     });

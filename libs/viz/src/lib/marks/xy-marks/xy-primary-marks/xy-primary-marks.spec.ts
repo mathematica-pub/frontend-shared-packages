@@ -39,7 +39,7 @@ describe('XyPrimaryMarks abstract class', () => {
   describe('subscribeToRanges', () => {
     let setChartScalesFromRangesSpy: jasmine.Spy;
     const setWidth = (width: number) =>
-      abstractClass.layout.setConfig(
+      TestBed.inject(ChartLayoutService).setConfig(
         new VicChartConfigBuilder()
           .scalingStrategy('fixed')
           .maxWidth(width)
@@ -126,7 +126,7 @@ describe('XyPrimaryMarks abstract class', () => {
       });
       it('sets scales to the emitted value from the subscription', () => {
         abstractClass.subscribeToScales();
-        abstractClass.chartScales.updateScales({
+        TestBed.inject(XyChartScalesService).updateScales({
           x: 'test x' as any,
           y: 'test y' as any,
           useTransition: true,
@@ -139,7 +139,7 @@ describe('XyPrimaryMarks abstract class', () => {
       });
       it('calls drawMarks once with the correct values', () => {
         abstractClass.subscribeToScales();
-        abstractClass.chartScales.updateScales({
+        TestBed.inject(XyChartScalesService).updateScales({
           x: 'test x' as any,
           y: 'test y' as any,
           useTransition: true,
@@ -162,7 +162,7 @@ describe('XyPrimaryMarks abstract class', () => {
 
   describe('getTransitionDuration', () => {
     beforeEach(() => {
-      abstractClass.layout.setConfig(
+      TestBed.inject(ChartLayoutService).setConfig(
         new VicChartConfigBuilder().transitionDuration(123).getConfig()
       );
     });

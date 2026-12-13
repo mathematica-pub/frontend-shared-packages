@@ -26,7 +26,7 @@ export abstract class VicXyPrimaryMarks<
     XyContentScale.x,
     XyContentScale.y,
   ];
-  readonly chartScales = inject(XyChartScalesService);
+  protected readonly chartScales = inject(XyChartScalesService);
 
   ngOnInit(): void {
     this.subscribeToRanges();

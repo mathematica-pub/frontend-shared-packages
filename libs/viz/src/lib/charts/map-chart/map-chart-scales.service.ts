@@ -53,3 +53,12 @@ export class MapChartScalesService<Datum> {
     });
   }
 }
+
+/**
+ * The parts of `MapChartScalesService` that auxiliary marks read. Leaves out
+ *  `updateAttributeProperties`, which only primary marks call.
+ */
+export type MapChartScalesReader<Datum> = Omit<
+  MapChartScalesService<Datum>,
+  'updateAttributeProperties'
+>;

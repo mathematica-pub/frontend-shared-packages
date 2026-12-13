@@ -66,7 +66,7 @@ describe('DotsComponent', () => {
         x: [1, 2],
         y: [3, 4],
       } as any;
-      spyOn(component.chartScales, 'updateScales');
+      spyOn(TestBed.inject(XyChartScalesService), 'updateScales');
       component.config = getNewConfig(testData);
       spyOn(component.config.x, 'getScaleFromRange').and.returnValue(
         'xScale' as any
@@ -111,7 +111,9 @@ describe('DotsComponent', () => {
     });
     it('calls updateScales once', () => {
       component.setChartScalesFromRanges(false);
-      expect(component.chartScales.updateScales).toHaveBeenCalledOnceWith({
+      expect(
+        TestBed.inject(XyChartScalesService).updateScales
+      ).toHaveBeenCalledOnceWith({
         x: 'xScale' as any,
         y: 'yScale' as any,
         useTransition: false,

@@ -74,7 +74,7 @@ describe('BarsComponent', () => {
         x: [1, 2],
         y: [3, 4],
       } as any;
-      spyOn(component.chartScales, 'updateScales');
+      spyOn(TestBed.inject(XyChartScalesService), 'updateScales');
     });
     describe('chart is horizontal', () => {
       beforeEach(() => {
@@ -104,7 +104,9 @@ describe('BarsComponent', () => {
       });
       it('calls updateScales once with the correct value', () => {
         component.setChartScalesFromRanges(false);
-        expect(component.chartScales.updateScales).toHaveBeenCalledOnceWith({
+        expect(
+          TestBed.inject(XyChartScalesService).updateScales
+        ).toHaveBeenCalledOnceWith({
           x: 'quantitative scale',
           y: 'ordinal scale',
           useTransition: false,
@@ -139,7 +141,9 @@ describe('BarsComponent', () => {
       });
       it('calls updateScales once with the correct value', () => {
         component.setChartScalesFromRanges(false);
-        expect(component.chartScales.updateScales).toHaveBeenCalledOnceWith({
+        expect(
+          TestBed.inject(XyChartScalesService).updateScales
+        ).toHaveBeenCalledOnceWith({
           x: 'ordinal scale',
           y: 'quantitative scale',
           useTransition: false,

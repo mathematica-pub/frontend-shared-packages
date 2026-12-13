@@ -20,7 +20,7 @@ export abstract class MapPrimaryMarks<
   attributeDataConfig: VicAttributeDataDimensionConfig<Datum>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   attributeDataScale: any;
-  readonly chartScales = inject<MapChartScalesService<Datum>>(
+  protected readonly chartScales = inject<MapChartScalesService<Datum>>(
     MapChartScalesService
   );
 

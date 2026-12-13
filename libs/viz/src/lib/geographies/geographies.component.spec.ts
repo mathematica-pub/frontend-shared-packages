@@ -78,7 +78,7 @@ describe('GeographiesComponent', () => {
 
   describe('updateChartAttributeProperties', () => {
     beforeEach(() => {
-      spyOn(component.chartScales, 'updateAttributeProperties');
+      spyOn(TestBed.inject(MapChartScalesService), 'updateAttributeProperties');
       component.config = new VicGeographiesConfigBuilder<
         Datum,
         { name: string }
@@ -118,7 +118,7 @@ describe('GeographiesComponent', () => {
     it('calls updateAttributeProperties once with the correct value', () => {
       component.updateChartAttributeProperties();
       expect(
-        component.chartScales.updateAttributeProperties
+        TestBed.inject(MapChartScalesService).updateAttributeProperties
       ).toHaveBeenCalledOnceWith({
         scale: 'attribute data scale' as any,
         config: component.config.attributeDataLayer.attributeDimension,
@@ -130,7 +130,7 @@ describe('GeographiesComponent', () => {
     beforeEach(() => {
       spyOn(component, 'drawMap');
       spyOn(component, 'updateGeographyElements');
-      component.layout.setConfig(
+      TestBed.inject(ChartLayoutService).setConfig(
         new VicChartConfigBuilder().transitionDuration(200).getConfig()
       );
     });

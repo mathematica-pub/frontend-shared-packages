@@ -275,3 +275,12 @@ export class ChartLayoutService {
     };
   }
 }
+
+/**
+ * The parts of `ChartLayoutService` that marks read. Leaves out the methods that only the
+ *  chart component calls.
+ */
+export type ChartLayoutReader = Omit<
+  ChartLayoutService,
+  'setConfig' | 'connectElements'
+>;

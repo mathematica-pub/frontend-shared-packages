@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
 import {
   XyChartScales,
+  XyChartScalesReader,
   XyChartScalesService,
 } from '../../../charts/xy-chart/xy-chart-scales.service';
 import { AuxMarks } from '../../aux-marks/aux-marks';
@@ -18,7 +19,7 @@ export abstract class XyAuxMarks<
   implements OnInit, XyMarks
 {
   scales: XyChartScales;
-  readonly chartScales = inject(XyChartScalesService);
+  readonly chartScales: XyChartScalesReader = inject(XyChartScalesService);
   public destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {

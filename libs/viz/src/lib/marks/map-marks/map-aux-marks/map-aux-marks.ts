@@ -1,7 +1,10 @@
 import { DestroyRef, Directive, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
-import { MapChartScalesService } from '../../../charts/map-chart/map-chart-scales.service';
+import {
+  MapChartScalesReader,
+  MapChartScalesService,
+} from '../../../charts/map-chart/map-chart-scales.service';
 import { VicAttributeDataDimensionConfig } from '../../../geographies';
 import { AuxMarks } from '../../aux-marks/aux-marks';
 import { MarksConfig } from '../../config/marks-config';
@@ -14,9 +17,9 @@ export abstract class VicMapAuxMarks<Datum, TMarksConfig extends MarksConfig>
   attributeDataConfig: VicAttributeDataDimensionConfig<Datum>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   attributeDataScale: any;
-  readonly chartScales = inject<MapChartScalesService<Datum>>(
-    MapChartScalesService
-  );
+  readonly chartScales: MapChartScalesReader<Datum> = inject<
+    MapChartScalesService<Datum>
+  >(MapChartScalesService);
   destroyRef = inject(DestroyRef);
 
   ngOnInit(): void {
