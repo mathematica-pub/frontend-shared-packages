@@ -22,9 +22,10 @@ The beta release process is as follows:
 1. Open a PR that has at least one commit prefixed with `fix:`, `feat:`, or `perf:` or that has a
    `BREAKING CHANGE:` footer. This way our automated versioning system can detect that your changes
    warrant a version bump.
-2. Leave a comment on the PR that says `beta-release-bot: <package name>` (e.g.
-   `beta-release-bot: viz`). This should kick off a beta release job.
-   > NOTE: the comment cannot be part of a PR review
+2. In GitHub, open **Actions > Release packages > Run workflow**. Select the `main` branch,
+   enter the open PR number, choose the package (e.g. `viz`), and click **Run workflow**.
+   You need permission to run workflows in the repository. Only release trusted PRs: their code
+   runs with publishing permissions.
 3. An automated comment should be left on your PR. This will either indicate success and provide
    instructions for how to install your beta release or notify you of a workflow failure.
 
