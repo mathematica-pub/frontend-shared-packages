@@ -20,8 +20,8 @@ rigorous tests and decent documentation for new features without slowing down pr
 The beta release process is as follows:
 
 1. In GitHub, open **Actions > Release packages > Run workflow**. Select `main` for the
-   workflow, enter the name of the repository branch to release and its open PR number, and
-   choose the package (e.g. `viz`).
+   workflow, enter the open PR number, and choose the package (e.g. `viz`). The PR branch
+   must be in this repository.
 2. Click **Run workflow**. You need repository write access. Only release trusted branches:
    their code runs with publishing permissions.
 3. Check the workflow run for the result and installation command. An automated comment will

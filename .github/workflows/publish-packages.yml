@@ -2,10 +2,6 @@ name: Release packages
 on:
   workflow_dispatch:
     inputs:
-      branch:
-        description: Branch to release
-        required: true
-        type: string
       package:
         description: Package to publish
         required: true
@@ -15,7 +11,7 @@ on:
           - ui
           - viz
       pull_request:
-        description: Open pull request number for the branch
+        description: Open pull request number
         required: true
         type: string
   push:
@@ -166,21 +162,12 @@ jobs:
         uses: actions/github-script@v6
         id: release
         env:
-          BRANCH: ${{ inputs.branch }}
           PR_NUMBER: ${{ inputs.pull_request }}
         with:
           script: |
-            const branch = process.env.BRANCH;
             if (!['app-kit', 'ui', 'viz'].includes(process.env.REFERENCED_PACKAGE)) {
               throw new Error('Select a valid package.');
             }
-            if (!branch) {
-              throw new Error('Enter a branch name.');
-            }
-            const { data: ref } = await github.rest.repos.getBranch({
-              ...context.repo,
-              branch
-            });
             const number = process.env.PR_NUMBER;
             if (!/^[1-9][0-9]*$/.test(number) || !Number.isSafeInteger(Number(number))) {
               throw new Error('Enter a valid pull request number.');
@@ -189,12 +176,11 @@ jobs:
               ...context.repo,
               pull_number: Number(number)
             });
-            if (pr.state !== 'open' || pr.head.repo?.id !== context.payload.repository.id ||
-                pr.head.ref !== branch || pr.head.sha !== ref.commit.sha) {
-              throw new Error('The pull request must be open and match the selected branch and revision.');
+            if (pr.state !== 'open' || pr.head.repo?.id !== context.payload.repository.id) {
+              throw new Error('The pull request must be open and its branch must be in this repository.');
             }
             core.setOutput('number', number);
-            core.setOutput('sha', ref.commit.sha);
+            core.setOutput('sha', pr.head.sha);
 
       - name: Checkout branch revision
         uses: actions/checkout@v3
