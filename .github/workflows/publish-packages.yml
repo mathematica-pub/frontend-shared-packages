@@ -1,8 +1,19 @@
 name: Release packages
 on:
-  issue_comment:
-    types: [created]
-
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Package to publish
+        required: true
+        type: choice
+        options:
+          - app-kit
+          - ui
+          - viz
+      pull_request:
+        description: Open pull request number
+        required: true
+        type: string
   push:
     branches:
       - main
@@ -139,35 +150,49 @@ jobs:
         shell: bash
 
   beta-release:
-    if:
-      github.event_name == 'issue_comment' && github.event.issue.pull_request &&
-      contains(github.event.comment.body, 'beta-release-bot:')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     name: Beta release package
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      REFERENCED_PACKAGE: ${{ inputs.package }}
 
     steps:
-      - name: Get PR branch
-        uses: xt0rted/pull-request-comment-branch@v2
-        id: comment-branch
+      - name: Validate release request
+        uses: actions/github-script@v6
+        id: release
+        env:
+          PR_NUMBER: ${{ inputs.pull_request }}
+        with:
+          script: |
+            if (!['app-kit', 'ui', 'viz'].includes(process.env.REFERENCED_PACKAGE)) {
+              throw new Error('Select a valid package.');
+            }
+            const number = process.env.PR_NUMBER;
+            if (!/^[1-9][0-9]*$/.test(number) || !Number.isSafeInteger(Number(number))) {
+              throw new Error('Enter a valid pull request number.');
+            }
+            const { data: pr } = await github.rest.pulls.get({
+              ...context.repo,
+              pull_number: Number(number)
+            });
+            if (pr.state !== 'open' || pr.head.repo?.id !== context.payload.repository.id) {
+              throw new Error('The pull request must be open and its branch must be in this repository.');
+            }
+            core.setOutput('number', number);
+            core.setOutput('sha', pr.head.sha);
 
-      - name: Checkout PR branch
+      - name: Checkout branch revision
         uses: actions/checkout@v3
         with:
           fetch-depth: 0
-          ref: ${{ steps.comment-branch.outputs.head_ref }}
+          ref: ${{ steps.release.outputs.sha }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v3
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org/
-
-      - name: Set referenced package
-        run: |
-          REFERENCED_PACKAGE=$(echo "${{ github.event.comment.body }}" | sed -n 's/.*beta-release-bot: \([^)]*\).*/\1/p')
-          echo "Referenced package: $REFERENCED_PACKAGE"
-          echo "REFERENCED_PACKAGE=$REFERENCED_PACKAGE" >> $GITHUB_ENV
 
       - name: Confirm referenced package exists
         run: |
@@ -212,9 +237,14 @@ jobs:
             exit 1
           fi
 
+      - name: Show installation command
+        run: |
+          echo "Published @mathstack/$REFERENCED_PACKAGE@$beta_version" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`npm install @mathstack/$REFERENCED_PACKAGE@$beta_version\`" >> "$GITHUB_STEP_SUMMARY"
+
       - name: Add comment to PR
         uses: actions/github-script@v6
-        if: always()
+        if: always() && steps.release.outputs.number != ''
         with:
           script: |
             const workflow = '${{ github.workflow  }}';
@@ -227,7 +257,7 @@ jobs:
               body = body + `\n\nTo install, run \`npm install @mathstack/${pkg}@${version}\``;
             }
             await github.rest.issues.createComment({
-              issue_number: context.issue.number,
+              issue_number: Number('${{ steps.release.outputs.number }}'),
               owner: context.repo.owner,
               repo: context.repo.repo,
               body: body
