@@ -15,8 +15,8 @@ on:
           - ui
           - viz
       pull_request:
-        description: Open pull request number for a result comment (optional)
-        required: false
+        description: Open pull request number for the branch
+        required: true
         type: string
   push:
     branches:
@@ -182,20 +182,18 @@ jobs:
               branch
             });
             const number = process.env.PR_NUMBER;
-            if (number) {
-              if (!/^[1-9][0-9]*$/.test(number) || !Number.isSafeInteger(Number(number))) {
-                throw new Error('Enter a valid pull request number.');
-              }
-              const { data: pr } = await github.rest.pulls.get({
-                ...context.repo,
-                pull_number: Number(number)
-              });
-              if (pr.state !== 'open' || pr.head.repo?.id !== context.payload.repository.id ||
-                  pr.head.ref !== branch || pr.head.sha !== ref.commit.sha) {
-                throw new Error('The pull request must be open and match the selected branch and revision.');
-              }
-              core.setOutput('number', number);
+            if (!/^[1-9][0-9]*$/.test(number) || !Number.isSafeInteger(Number(number))) {
+              throw new Error('Enter a valid pull request number.');
             }
+            const { data: pr } = await github.rest.pulls.get({
+              ...context.repo,
+              pull_number: Number(number)
+            });
+            if (pr.state !== 'open' || pr.head.repo?.id !== context.payload.repository.id ||
+                pr.head.ref !== branch || pr.head.sha !== ref.commit.sha) {
+              throw new Error('The pull request must be open and match the selected branch and revision.');
+            }
+            core.setOutput('number', number);
             core.setOutput('sha', ref.commit.sha);
 
       - name: Checkout branch revision
