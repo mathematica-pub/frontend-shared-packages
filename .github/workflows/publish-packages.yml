@@ -203,7 +203,14 @@ jobs:
           npx nx build $REFERENCED_PACKAGE
           cd dist/$REFERENCED_PACKAGE
           npm version $beta_version --no-git-tag-version
-          npm publish --tag beta --access public --provenance
+          PUBLISH_LOG=$(mktemp)
+          trap 'rm -f "$PUBLISH_LOG"' EXIT
+          if npm publish --tag beta --access public --provenance --loglevel verbose > "$PUBLISH_LOG" 2>&1; then
+            grep -vE '^npm (verbose|http|silly) ' "$PUBLISH_LOG" || true
+          else
+            grep -E '^npm (verbose oidc|error)' "$PUBLISH_LOG" || echo "npm publish failed without OIDC or npm error output."
+            exit 1
+          fi
 
       - name: Add comment to PR
         uses: actions/github-script@v6
