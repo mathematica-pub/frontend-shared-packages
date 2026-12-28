@@ -113,7 +113,6 @@ jobs:
       - name: Publish packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          AWS_REGION: us-east-1
         run: npx nx release publish --access public --provenance
 
       - name: Get published version
@@ -223,7 +222,6 @@ jobs:
       - name: Beta release package
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          AWS_REGION: us-east-1
         run: |
           npx nx build $REFERENCED_PACKAGE
           cd dist/$REFERENCED_PACKAGE

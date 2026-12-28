@@ -22,7 +22,6 @@ Viz Components requires the following:
 
 - Node v20
 - Angular v18
-- AWS cli
 
 ### Getting Set up
 
