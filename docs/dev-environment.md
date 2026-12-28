@@ -4,7 +4,7 @@
 
 This project has the following requirements for the developer's/virtual machine:
 
-- `node` version 18 or higher
+- `node` version 22 or higher (24 recommended; matches CI)
 - `npm` for package management on a developer's machine
 
 ## Setup
@@ -29,8 +29,7 @@ The beta release process is as follows:
 
 ## Running applications (e.g. demo-app, my-work) with deployed libraries
 
-To run all apps with the lastest version of all `libs` deployed to npm, set your aws credentials,
-then run:
+To run all apps with the lastest version of all `libs` deployed to npm, run:
 
 `bash toggle-hsi.sh --npm`
 
