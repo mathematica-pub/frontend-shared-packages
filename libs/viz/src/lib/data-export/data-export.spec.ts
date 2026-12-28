@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import saveAs from 'file-saver';
 
 import { VicDataExport } from './data-export';
 import { VicDataExportConfig } from './data-export-config';
@@ -15,6 +16,18 @@ describe('DataExport', () => {
 
   it('should be created', () => {
     expect(service).toBeTruthy();
+  });
+
+  it('should save CSV data using Papa Parse', () => {
+    const saveAsSpy = spyOn(saveAs, 'saveAs');
+    const dataExportConfig = new VicDataExportConfig({
+      data: [{ name: 'Ada' }],
+      defaultColumnList: ['name'],
+    });
+
+    service.saveCSV('people', [dataExportConfig]);
+
+    expect(saveAsSpy).toHaveBeenCalled();
   });
 
   describe('convertToTitle function', () => {
