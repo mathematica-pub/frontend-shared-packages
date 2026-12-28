@@ -6,7 +6,7 @@
   "prefix": "adk",
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:ng-packagr",
+      "executor": "@angular/build:ng-packagr",
       "options": {
         "project": "libs/app-kit/ng-package.json"
       },
@@ -19,9 +19,7 @@
         }
       },
       "defaultConfiguration": "production",
-      "outputs": [
-        "{workspaceRoot}/dist/app-kit"
-      ]
+      "outputs": ["{workspaceRoot}/dist/app-kit"]
     },
     "build-release": {
       "executor": "nx:run-commands",
@@ -36,28 +34,21 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@angular/build:unit-test",
       "options": {
         "tsConfig": "libs/app-kit/tsconfig.spec.json",
-        "polyfills": [
-          "zone.js",
-          "zone.js/testing"
-        ],
-        "browsers": "ChromeHeadlessNoSandbox",
-        "watch": false
+        "buildTarget": "app-kit:build:development",
+        "polyfills": ["zone.js"],
+        "watch": false,
+        "runnerConfig": true
       }
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
       "options": {
-        "lintFilePatterns": [
-          "libs/app-kit/**/*.ts",
-          "libs/app-kit/**/*.html"
-        ]
+        "lintFilePatterns": ["libs/app-kit/**/*.ts", "libs/app-kit/**/*.html"]
       },
-      "outputs": [
-        "{options.outputFile}"
-      ]
+      "outputs": ["{options.outputFile}"]
     },
     "create-changelog": {
       "executor": "nx:run-commands",

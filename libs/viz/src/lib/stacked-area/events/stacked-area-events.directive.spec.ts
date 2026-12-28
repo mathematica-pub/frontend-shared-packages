@@ -46,16 +46,15 @@ describe('StackedAreaEventsDirective', () => {
     directive.stackedArea = stackedAreaStub;
   });
 
-  it('should get elements from stackedAreas$', (done) => {
+  it('should get elements from stackedAreas$', async () => {
     directive.getElements().subscribe((els: any) => {
-      expect(Array.isArray(els)).toBeTrue();
-      expect(els[0] instanceof Element).toBeTrue();
-      done();
+      expect(Array.isArray(els)).toBe(true);
+      expect(els[0] instanceof Element).toBe(true);
     });
   });
 
   it('should call runActions with hoverMoveActions on onEnter', () => {
-    const action = { initialize: jasmine.createSpy('initialize') } as any;
+    const action = { initialize: vi.fn().mockName('initialize') } as any;
     directive.hoverMoveActions = [action];
     (directive as any).isEventAllowed = (type: any) =>
       type === EventType.HoverMove;
@@ -64,14 +63,14 @@ describe('StackedAreaEventsDirective', () => {
   });
 
   it('should call setPositionsFromPointer, setClosestXIndicies, setClosestDatumPosition, and run onStart for each hoverMoveAction on onMove', () => {
-    const action = { onStart: jasmine.createSpy('onStart') } as any;
+    const action = { onStart: vi.fn().mockName('onStart') } as any;
     directive.hoverMoveActions = [action];
     (directive as any).isEventAllowed = (type: any) =>
       type === EventType.HoverMove;
-    spyOn(directive, 'setPositionsFromPointer');
-    spyOn(directive, 'pointerIsInChartArea').and.returnValue(true);
-    spyOn(directive, 'setClosestXIndicies').and.callThrough();
-    spyOn(directive, 'setClosestDatumPosition').and.callThrough();
+    vi.spyOn(directive, 'setPositionsFromPointer').mockReturnValue(undefined);
+    vi.spyOn(directive, 'pointerIsInChartArea').mockReturnValue(true);
+    vi.spyOn(directive, 'setClosestXIndicies');
+    vi.spyOn(directive, 'setClosestDatumPosition');
     directive.closestXIndicies = [0];
     directive.positionX = 1;
     directive.positionY = 5;
@@ -83,29 +82,29 @@ describe('StackedAreaEventsDirective', () => {
   });
 
   it('should call onEnd for each hoverMoveAction on onLeave', () => {
-    const action = { onEnd: jasmine.createSpy('onEnd') } as any;
+    const action = { onEnd: vi.fn().mockName('onEnd') } as any;
     directive.hoverMoveActions = [action];
     (directive as any).isEventAllowed = (type: any) =>
       type === EventType.HoverMove;
-    spyOn(directive, 'resetDirective');
+    vi.spyOn(directive, 'resetDirective').mockReturnValue(undefined);
     directive.onLeave({} as PointerEvent, {} as Element);
     expect(action.onEnd).toHaveBeenCalled();
     expect(directive.resetDirective).toHaveBeenCalled();
   });
 
   it('should call setPositionsFromPointer and run clickActions on onClick', () => {
-    const action = { onStart: jasmine.createSpy('onStart') } as any;
+    const action = { onStart: vi.fn().mockName('onStart') } as any;
     directive.clickActions = [action];
     (directive as any).isEventAllowed = (type: any) => type === EventType.Click;
-    spyOn(directive, 'setPositionsFromPointer');
+    vi.spyOn(directive, 'setPositionsFromPointer').mockReturnValue(undefined);
     directive.onClick({} as PointerEvent, {} as Element);
     expect(directive.setPositionsFromPointer).toHaveBeenCalled();
     expect(action.onStart).toHaveBeenCalled();
   });
 
   it('should call onStart/onEnd for inputEventActions on onInputEvent', () => {
-    const onStart = jasmine.createSpy('onStart');
-    const onEnd = jasmine.createSpy('onEnd');
+    const onStart = vi.fn().mockName('onStart');
+    const onEnd = vi.fn().mockName('onEnd');
     directive.inputEventActions = [{ onStart, onEnd } as any];
     (directive as any).isEventAllowed = (type: any) => type === EventType.Input;
     directive.onInputEvent('foo');
@@ -115,7 +114,7 @@ describe('StackedAreaEventsDirective', () => {
   });
 
   it('should run onEnd for each clickAction and resetDirective on onClickRemove if not prevented', () => {
-    const action = { onEnd: jasmine.createSpy('onEnd') } as any;
+    const action = { onEnd: vi.fn().mockName('onEnd') } as any;
     directive.clickActions = [action];
     directive.preventAction = {
       click: false,
@@ -123,7 +122,7 @@ describe('StackedAreaEventsDirective', () => {
       hoverMove: false,
       input: false,
     };
-    spyOn(directive, 'resetDirective');
+    vi.spyOn(directive, 'resetDirective').mockReturnValue(undefined);
     directive.onClickRemove();
     expect(action.onEnd).toHaveBeenCalled();
     expect(directive.resetDirective).toHaveBeenCalled();
@@ -132,13 +131,13 @@ describe('StackedAreaEventsDirective', () => {
   it('should return true if pointer is in chart area', () => {
     directive.positionX = 50;
     directive.positionY = 50;
-    expect(directive.pointerIsInChartArea()).toBeTrue();
+    expect(directive.pointerIsInChartArea()).toBe(true);
   });
 
   it('should return false if pointer is outside chart area', () => {
     directive.positionX = -10;
     directive.positionY = 50;
-    expect(directive.pointerIsInChartArea()).toBeFalse();
+    expect(directive.pointerIsInChartArea()).toBe(false);
   });
 
   it('should set closestXIndicies for number x values', () => {
@@ -151,7 +150,7 @@ describe('StackedAreaEventsDirective', () => {
   });
 
   it('should emit interaction output', () => {
-    spyOn(directive.interactionOutput, 'emit');
+    vi.spyOn(directive.interactionOutput, 'emit').mockReturnValue(undefined);
     const output = {
       data: [],
       positionX: 1,

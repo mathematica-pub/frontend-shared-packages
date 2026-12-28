@@ -233,7 +233,6 @@ jobs:
       - name: Beta release package
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          AWS_REGION: us-east-1
         run: |
           npx nx build $REFERENCED_PACKAGE
           cd dist/$REFERENCED_PACKAGE

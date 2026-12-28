@@ -11,7 +11,9 @@
   },
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:ng-packagr",
+      "executor": "@angular/build:ng-packagr",
+      "defaultConfiguration": "production",
+      "outputs": ["{workspaceRoot}/dist/ui"],
       "options": {
         "project": "libs/ui/ng-package.json"
       },
@@ -22,11 +24,7 @@
         "development": {
           "tsConfig": "libs/ui/tsconfig.lib.json"
         }
-      },
-      "defaultConfiguration": "production",
-      "outputs": [
-        "{workspaceRoot}/dist/ui"
-      ]
+      }
     },
     "build-release": {
       "executor": "nx:run-commands",
@@ -41,34 +39,20 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@angular/build:unit-test",
       "options": {
-        "main": "libs/ui/src/test.ts",
         "tsConfig": "libs/ui/tsconfig.spec.json",
-        "karmaConfig": "libs/ui/karma.conf.js",
-        "browsers": "ChromeHeadlessNoSandbox",
-        "watch": false
+        "buildTarget": "ui:build:development",
+        "polyfills": ["zone.js"],
+        "watch": false,
+        "runnerConfig": true
       }
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
+      "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": [
-          "libs/ui/**/*.ts",
-          "libs/ui/**/*.html"
-        ]
-      },
-      "outputs": [
-        "{options.outputFile}"
-      ]
-    },
-    "component-test": {
-      "executor": "@nx/cypress:cypress",
-      "options": {
-        "cypressConfig": "libs/ui/cypress.config.ts",
-        "testingType": "component",
-        "skipServe": true,
-        "devServerTarget": "demo-app:build:development"
+        "lintFilePatterns": ["libs/ui/**/*.ts", "libs/ui/**/*.html"]
       }
     },
     "cypress-local": {

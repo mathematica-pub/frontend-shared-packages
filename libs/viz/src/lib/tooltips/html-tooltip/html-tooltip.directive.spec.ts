@@ -1,7 +1,8 @@
+import type { Mock, MockInstance } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { Overlay, OverlayPositionBuilder } from '@angular/cdk/overlay';
 import { ViewContainerRef } from '@angular/core';
-import { fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { NgOnChangesUtilities } from '@mathstack/app-kit';
 import { Subject } from 'rxjs';
 import { ChartComponent } from '../../charts';
@@ -42,7 +43,7 @@ const fakeOuput = {
 describe('HtmlTooltipDirective', () => {
   let directive: HtmlTooltipDirective;
   let mainServiceStub: MainServiceStub;
-  let destroySpy: jasmine.Spy;
+  let destroySpy: MockInstance;
 
   beforeEach(() => {
     mainServiceStub = new MainServiceStub();
@@ -63,12 +64,12 @@ describe('HtmlTooltipDirective', () => {
       ],
     });
     directive = TestBed.inject(HtmlTooltipDirective);
-    destroySpy = spyOn(directive, 'ngOnDestroy');
+    destroySpy = vi.spyOn(directive, 'ngOnDestroy').mockReturnValue(undefined);
   });
 
   describe('init()', () => {
     beforeEach(() => {
-      spyOn(directive, 'createOverlayRef');
+      vi.spyOn(directive, 'createOverlayRef').mockReturnValue(undefined);
     });
     it('calls createOverlay once if overlayRef is falsy', () => {
       directive.init();
@@ -84,8 +85,8 @@ describe('HtmlTooltipDirective', () => {
   describe('ngOnChanges', () => {
     let changes: any;
     beforeEach(() => {
-      spyOn(directive, 'updateForConfigChanges');
-      spyOn(directive, 'init');
+      vi.spyOn(directive, 'updateForConfigChanges').mockReturnValue(undefined);
+      vi.spyOn(directive, 'init').mockReturnValue(undefined);
       directive.config = 'config' as any;
       changes = {};
     });
@@ -96,9 +97,8 @@ describe('HtmlTooltipDirective', () => {
       });
       it('calls updateForConfigChanges once with the correct value', () => {
         directive.ngOnChanges(changes);
-        expect(directive.updateForConfigChanges).toHaveBeenCalledOnceWith(
-          changes
-        );
+        expect(directive.updateForConfigChanges).toHaveBeenCalledTimes(1);
+        expect(directive.updateForConfigChanges).toHaveBeenCalledWith(changes);
       });
     });
     describe('if overlayRef is falsy and config is truthy', () => {
@@ -118,10 +118,12 @@ describe('HtmlTooltipDirective', () => {
 
   describe('createOverlayRef', () => {
     beforeEach(() => {
-      spyOn(directive, 'setPositionStrategy');
-      spyOn(directive, 'subscribeToBackdropClick');
-      spyOn(directive, 'updateVisibility');
-      mainServiceStub.overlayStub.create.and.returnValue('test ref' as any);
+      vi.spyOn(directive, 'setPositionStrategy').mockReturnValue(undefined);
+      vi.spyOn(directive, 'subscribeToBackdropClick').mockReturnValue(
+        undefined
+      );
+      vi.spyOn(directive, 'updateVisibility').mockReturnValue(undefined);
+      mainServiceStub.overlayStub.create.mockReturnValue('test ref' as any);
       directive.config = new VicHtmlTooltipConfigBuilder()
         .hasBackdrop(true)
         .positionFromOutput(fakeOuput)
@@ -130,38 +132,32 @@ describe('HtmlTooltipDirective', () => {
         .getConfig();
     });
 
-    it('calls overlay.create once with the correct values', fakeAsync(() => {
+    it('calls overlay.create once with the correct values', () => {
       directive.createOverlayRef();
-      tick();
       expect(mainServiceStub.overlayStub.create).toHaveBeenCalledTimes(1);
-    }));
-    it('calls getPositionStrategy once', fakeAsync(() => {
+    });
+    it('calls getPositionStrategy once', () => {
       directive.createOverlayRef();
-      tick();
       expect(directive.setPositionStrategy).toHaveBeenCalledTimes(1);
-    }));
-    it('sets overlayRef to the correct value', fakeAsync(() => {
+    });
+    it('sets overlayRef to the correct value', () => {
       directive.createOverlayRef();
-      tick();
       expect(directive.overlayRef).toEqual('test ref' as any);
-    }));
-    it('calls listenForBackdropClicks once if config hasBackdrop is true', fakeAsync(() => {
+    });
+    it('calls listenForBackdropClicks once if config hasBackdrop is true', () => {
       directive.config.hasBackdrop = true;
       directive.createOverlayRef();
-      tick();
       expect(directive.subscribeToBackdropClick).toHaveBeenCalledTimes(1);
-    }));
-    it('does not call listenForBackdropClicks if config hasBackdrop is false', fakeAsync(() => {
+    });
+    it('does not call listenForBackdropClicks if config hasBackdrop is false', () => {
       directive.config.hasBackdrop = false;
       directive.createOverlayRef();
-      tick();
       expect(directive.subscribeToBackdropClick).not.toHaveBeenCalled();
-    }));
-    it('calls updateVisibility', fakeAsync(() => {
+    });
+    it('calls updateVisibility', () => {
       directive.createOverlayRef();
-      tick();
       expect(directive.updateVisibility).toHaveBeenCalledTimes(1);
-    }));
+    });
   });
 
   describe('getPositionStrategy', () => {
@@ -173,15 +169,19 @@ describe('HtmlTooltipDirective', () => {
         .applyEventsDisabledClass(true)
         .size((size) => size.width(100))
         .getConfig();
-      spyOn(directive.config.position, 'getPositionStrategy').and.returnValue(
-        'position' as any
-      );
+      vi.spyOn(
+        directive.config.position,
+        'getPositionStrategy'
+      ).mockReturnValue('position' as any);
     });
     it('calls getPositionStrategy once with the correct value', () => {
       directive.setPositionStrategy();
       expect(
         directive.config.position.getPositionStrategy
-      ).toHaveBeenCalledOnceWith(fakeOuput.origin, 'builder' as any);
+      ).toHaveBeenCalledTimes(1);
+      expect(
+        directive.config.position.getPositionStrategy
+      ).toHaveBeenCalledWith(fakeOuput.origin, 'builder' as any);
     });
   });
 
@@ -194,7 +194,7 @@ describe('HtmlTooltipDirective', () => {
       } as any;
       directive.overlayRef = overlayRef;
       directive.backdropUnsubscribe = new Subject<void>();
-      spyOn(directive.backdropClick, 'emit');
+      vi.spyOn(directive.backdropClick, 'emit').mockReturnValue(undefined);
     });
     it('calls backdropClick.emit once if subscription emits', () => {
       directive.subscribeToBackdropClick();
@@ -206,12 +206,11 @@ describe('HtmlTooltipDirective', () => {
   });
 
   describe('subscribeToKeyboardEvents', () => {
-    let addEventListenerSpy: jasmine.Spy;
+    let addEventListenerSpy: MockInstance;
     beforeEach(() => {
-      addEventListenerSpy = spyOn(
-        (directive as any).document,
-        'addEventListener'
-      );
+      addEventListenerSpy = vi
+        .spyOn((directive as any).document, 'addEventListener')
+        .mockReturnValue(undefined);
     });
     it('should add keydown event listener to document', () => {
       directive.subscribeToKeyboardEvents();
@@ -224,12 +223,11 @@ describe('HtmlTooltipDirective', () => {
   });
 
   describe('unsubscribeFromKeyboardEvents', () => {
-    let removeEventListenerSpy: jasmine.Spy;
+    let removeEventListenerSpy: MockInstance;
     beforeEach(() => {
-      removeEventListenerSpy = spyOn(
-        (directive as any).document,
-        'removeEventListener'
-      );
+      removeEventListenerSpy = vi
+        .spyOn((directive as any).document, 'removeEventListener')
+        .mockReturnValue(undefined);
     });
     it('should remove keydown event listener from document', () => {
       directive.unsubscribeFromKeyboardEvents();
@@ -243,7 +241,7 @@ describe('HtmlTooltipDirective', () => {
 
   describe('onKeydown', () => {
     beforeEach(() => {
-      spyOn(directive, 'hide');
+      vi.spyOn(directive, 'hide').mockReturnValue(undefined);
     });
     it('should call hide when Escape key is pressed', () => {
       const event = { key: 'Escape' } as KeyboardEvent;
@@ -259,8 +257,8 @@ describe('HtmlTooltipDirective', () => {
 
   describe('updateVisibility', () => {
     beforeEach(() => {
-      spyOn(directive, 'show');
-      spyOn(directive, 'hide');
+      vi.spyOn(directive, 'show').mockReturnValue(undefined);
+      vi.spyOn(directive, 'hide').mockReturnValue(undefined);
     });
     it('calls show once if overlayRef is defined and config.show is true', () => {
       directive.config = { show: true } as any;
@@ -285,66 +283,67 @@ describe('HtmlTooltipDirective', () => {
   });
 
   describe('show', () => {
-    let hasAttachedSpy: jasmine.Spy;
+    let hasAttachedSpy: Mock;
 
     beforeEach(() => {
-      spyOn(directive, 'getTemplatePortal').and.returnValue('tp' as any);
-      hasAttachedSpy = jasmine.createSpy('hasAttached');
-      spyOn(directive, 'updatePositionStrategy');
-      spyOn(window, 'requestAnimationFrame').and.callFake((callback: any) => {
-        callback();
-        return 0;
-      });
+      vi.spyOn(directive, 'getTemplatePortal').mockReturnValue('tp' as any);
+      hasAttachedSpy = vi.fn().mockName('hasAttached');
+      vi.spyOn(directive, 'updatePositionStrategy').mockReturnValue(undefined);
+      vi.spyOn(window, 'requestAnimationFrame').mockImplementation(
+        (callback: any) => {
+          callback();
+          return 0;
+        }
+      );
       directive.overlayRef = {
-        attach: jasmine.createSpy('attach'),
+        attach: vi.fn().mockName('attach'),
         hasAttached: hasAttachedSpy,
       } as any;
     });
 
-    it('calls updatePosition once', fakeAsync(() => {
+    it('calls updatePosition once', () => {
       directive.show();
-      tick();
       expect(directive.updatePositionStrategy).toHaveBeenCalledTimes(1);
-    }));
+    });
 
-    it('calls attach on overlayRef with the correct value if hasAttached returns false', fakeAsync(() => {
-      hasAttachedSpy.and.returnValue(false);
+    it('calls attach on overlayRef with the correct value if hasAttached returns false', () => {
+      hasAttachedSpy.mockReturnValue(false);
       directive.show();
-      tick();
-      expect(directive.overlayRef.attach).toHaveBeenCalledOnceWith('tp');
-    }));
+      expect(directive.overlayRef.attach).toHaveBeenCalledTimes(1);
+      expect(directive.overlayRef.attach).toHaveBeenCalledWith('tp');
+    });
 
-    it('does not call attach if hasAttached returns true', fakeAsync(() => {
-      hasAttachedSpy.and.returnValue(true);
+    it('does not call attach if hasAttached returns true', () => {
+      hasAttachedSpy.mockReturnValue(true);
       directive.show();
-      tick();
       expect(directive.overlayRef.attach).not.toHaveBeenCalled();
-    }));
+    });
   });
 
   describe('hide', () => {
-    let hasAttachedSpy: jasmine.Spy;
+    let hasAttachedSpy: Mock;
     beforeEach(() => {
-      hasAttachedSpy = jasmine.createSpy('hasAttached');
+      hasAttachedSpy = vi.fn().mockName('hasAttached');
       directive.overlayRef = {
-        detach: jasmine.createSpy('detach'),
+        detach: vi.fn().mockName('detach'),
         hasAttached: hasAttachedSpy,
       } as any;
     });
     it('calls detach on overlayRef with the correct value if hasAttached returns true', () => {
-      hasAttachedSpy.and.returnValue(true);
+      hasAttachedSpy.mockReturnValue(true);
       directive.hide();
-      expect(directive.overlayRef.detach).toHaveBeenCalledOnceWith();
+      expect(directive.overlayRef.detach).toHaveBeenCalledTimes(1);
+      expect(directive.overlayRef.detach).toHaveBeenCalledWith();
     });
     it('does not call detach if hasAttached returns false', () => {
-      hasAttachedSpy.and.returnValue(false);
+      hasAttachedSpy.mockReturnValue(false);
       directive.hide();
       expect(directive.overlayRef.detach).not.toHaveBeenCalled();
     });
   });
 
   describe('updateForConfigChanges', () => {
-    let changesSpy: jasmine.Spy;
+    let changesSpy: MockInstance;
     const changes = {
       config: {
         previousValue: {
@@ -353,65 +352,91 @@ describe('HtmlTooltipDirective', () => {
       },
     };
     beforeEach(() => {
-      spyOn(directive, 'updatePositionStrategy');
-      spyOn(directive, 'updateClasses');
-      spyOn(directive, 'updateSize');
-      spyOn(directive, 'updateBackdrop');
-      spyOn(directive, 'updateVisibility');
-      changesSpy = spyOn(directive, 'configChanged');
+      vi.spyOn(directive, 'updatePositionStrategy').mockReturnValue(undefined);
+      vi.spyOn(directive, 'updateClasses').mockReturnValue(undefined);
+      vi.spyOn(directive, 'updateSize').mockReturnValue(undefined);
+      vi.spyOn(directive, 'updateBackdrop').mockReturnValue(undefined);
+      vi.spyOn(directive, 'updateVisibility').mockReturnValue(undefined);
+      changesSpy = vi
+        .spyOn(directive, 'configChanged')
+        .mockReturnValue(undefined);
     });
     it('calls updatePosition once if position changed', () => {
-      changesSpy.and.returnValues(true, true, true, true);
+      changesSpy
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(true);
       directive.updateForConfigChanges(changes as any);
       expect(directive.updatePositionStrategy).toHaveBeenCalledTimes(1);
     });
     it('calls updateClasses once if panelClass changed', () => {
-      changesSpy.and.returnValues(false, true, true, true);
+      changesSpy
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(true);
       directive.updateForConfigChanges(changes as any);
-      expect(directive.updateClasses).toHaveBeenCalledOnceWith(['old']);
+      expect(directive.updateClasses).toHaveBeenCalledTimes(1);
+      expect(directive.updateClasses).toHaveBeenCalledWith(['old']);
     });
     it('calls updateSize once if size changed', () => {
-      changesSpy.and.returnValues(false, false, true, true);
+      changesSpy
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(true)
+        .mockReturnValueOnce(true);
       directive.updateForConfigChanges(changes as any);
       expect(directive.updateSize).toHaveBeenCalledTimes(1);
     });
     it('calls updateBackdrop once if hasBackdrop changed', () => {
-      changesSpy.and.returnValues(false, false, false, true);
+      changesSpy
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(true);
       directive.updateForConfigChanges(changes as any);
       expect(directive.updateBackdrop).toHaveBeenCalledTimes(1);
     });
     it('calls updateVisibility once', () => {
-      changesSpy.and.returnValues(false, false, false, false);
+      changesSpy
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(false);
       directive.updateForConfigChanges('changes' as any);
       expect(directive.updateVisibility).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('configChanged', () => {
-    let changesSpy: jasmine.Spy;
+    let changesSpy: MockInstance;
     beforeEach(() => {
-      changesSpy = spyOn(NgOnChangesUtilities, 'inputObjectChanged');
+      changesSpy = vi
+        .spyOn(NgOnChangesUtilities, 'inputObjectChanged')
+        .mockReturnValue(undefined);
     });
     it('calls objectOnNgChangesChanged once with the correct value', () => {
       directive.configChanged('changes' as any, 'show');
-      expect(NgOnChangesUtilities.inputObjectChanged).toHaveBeenCalledOnceWith(
+      expect(NgOnChangesUtilities.inputObjectChanged).toHaveBeenCalledTimes(1);
+      expect(NgOnChangesUtilities.inputObjectChanged).toHaveBeenCalledWith(
         'changes' as any,
         'config',
         'show'
       );
     });
     it('returns the correct value', () => {
-      changesSpy.and.returnValue(true);
+      changesSpy.mockReturnValue(true);
       expect(directive.configChanged('changes' as any, 'show')).toEqual(true);
     });
   });
 
   describe('updatePosition', () => {
     beforeEach(() => {
-      spyOn(directive, 'setPositionStrategy');
+      vi.spyOn(directive, 'setPositionStrategy').mockReturnValue(undefined);
       directive.positionStrategy = 'test strategy' as any;
       directive.overlayRef = {
-        updatePositionStrategy: jasmine.createSpy('updatePositionStrategy'),
+        updatePositionStrategy: vi.fn().mockName('updatePositionStrategy'),
       } as any;
     });
     it('calls getPositionStrategy once', () => {
@@ -429,8 +454,8 @@ describe('HtmlTooltipDirective', () => {
   describe('updateClasses', () => {
     beforeEach(() => {
       directive.overlayRef = {
-        addPanelClass: jasmine.createSpy('addPanelClass'),
-        removePanelClass: jasmine.createSpy('removePanelClass'),
+        addPanelClass: vi.fn().mockName('addPanelClass'),
+        removePanelClass: vi.fn().mockName('removePanelClass'),
       } as any;
       directive.config = {
         panelClass: ['two'],
@@ -438,15 +463,15 @@ describe('HtmlTooltipDirective', () => {
     });
     it('calls removePanelClass once with the correct value', () => {
       directive.updateClasses(['old']);
-      expect(directive.overlayRef.removePanelClass).toHaveBeenCalledOnceWith([
+      expect(directive.overlayRef.removePanelClass).toHaveBeenCalledTimes(1);
+      expect(directive.overlayRef.removePanelClass).toHaveBeenCalledWith([
         'old',
       ]);
     });
     it('calls addPanelClass once with the correct value', () => {
       directive.updateClasses(['old']);
-      expect(directive.overlayRef.addPanelClass).toHaveBeenCalledOnceWith([
-        'two',
-      ]);
+      expect(directive.overlayRef.addPanelClass).toHaveBeenCalledTimes(1);
+      expect(directive.overlayRef.addPanelClass).toHaveBeenCalledWith(['two']);
     });
   });
 
@@ -456,12 +481,13 @@ describe('HtmlTooltipDirective', () => {
         size: 'size',
       } as any;
       directive.overlayRef = {
-        updateSize: jasmine.createSpy('updateSize'),
+        updateSize: vi.fn().mockName('updateSize'),
       } as any;
     });
     it('calls updateSize on overlayRef with the correct value', () => {
       directive.updateSize();
-      expect(directive.overlayRef.updateSize).toHaveBeenCalledOnceWith(
+      expect(directive.overlayRef.updateSize).toHaveBeenCalledTimes(1);
+      expect(directive.overlayRef.updateSize).toHaveBeenCalledWith(
         'size' as any
       );
     });
@@ -469,10 +495,12 @@ describe('HtmlTooltipDirective', () => {
 
   describe('updateBackdrop', () => {
     beforeEach(() => {
-      spyOn(directive, 'destroyBackdropSubscription');
-      spyOn(directive, 'destroyOverlay');
-      spyOn(directive, 'createOverlayRef');
-      spyOn(directive, 'hide');
+      vi.spyOn(directive, 'destroyBackdropSubscription').mockReturnValue(
+        undefined
+      );
+      vi.spyOn(directive, 'destroyOverlay').mockReturnValue(undefined);
+      vi.spyOn(directive, 'createOverlayRef').mockReturnValue(undefined);
+      vi.spyOn(directive, 'hide').mockReturnValue(undefined);
     });
     it('calls destroyBackdropSubscription once', () => {
       directive.updateBackdrop();
@@ -494,9 +522,11 @@ describe('HtmlTooltipDirective', () => {
 
   describe('ngOnDestroy', () => {
     beforeEach(() => {
-      spyOn(directive, 'destroyOverlay');
-      spyOn(directive, 'destroyBackdropSubscription');
-      destroySpy.and.callThrough();
+      vi.spyOn(directive, 'destroyOverlay').mockReturnValue(undefined);
+      vi.spyOn(directive, 'destroyBackdropSubscription').mockReturnValue(
+        undefined
+      );
+      destroySpy.mockRestore();
     });
     it('calls destroyOverlay', () => {
       directive.ngOnDestroy();
@@ -510,8 +540,12 @@ describe('HtmlTooltipDirective', () => {
 
   describe('destroyBackdropSubscription', () => {
     beforeEach(() => {
-      spyOn(directive.backdropUnsubscribe, 'next');
-      spyOn(directive.backdropUnsubscribe, 'complete');
+      vi.spyOn(directive.backdropUnsubscribe, 'next').mockReturnValue(
+        undefined
+      );
+      vi.spyOn(directive.backdropUnsubscribe, 'complete').mockReturnValue(
+        undefined
+      );
     });
     it('calls next once', () => {
       directive.destroyBackdropSubscription();
@@ -526,7 +560,7 @@ describe('HtmlTooltipDirective', () => {
   describe('destroyOverlay', () => {
     beforeEach(() => {
       directive.overlayRef = {
-        dispose: jasmine.createSpy('dispose'),
+        dispose: vi.fn().mockName('dispose'),
       } as any;
     });
     it('calls dispose on overlayRef', () => {

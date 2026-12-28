@@ -11,8 +11,8 @@ describe('VicCategoricalAttributeDataDimension', () => {
   });
   describe('setPropertiesFromData', () => {
     beforeEach(() => {
-      spyOn(dimension as any, 'setDomain');
-      spyOn(dimension as any, 'setRange');
+      vi.spyOn(dimension as any, 'setDomain').mockReturnValue(undefined);
+      vi.spyOn(dimension as any, 'setRange').mockReturnValue(undefined);
     });
     it('calls setDomain once', () => {
       dimension.setPropertiesFromData(['a', 'b', 'c']);
@@ -51,7 +51,11 @@ describe('VicCategoricalAttributeDataDimension', () => {
   });
 
   describe('integration: the scale generates the expected color for a value with the default scale (D3 scaleOrdinal)', () => {
-    type IceCream = { price: number; flavor: string; brand: string };
+    type IceCream = {
+      price: number;
+      flavor: string;
+      brand: string;
+    };
     let dimension: CategoricalBinsAttributeDataDimension<IceCream>;
     const data: IceCream[] = [
       { price: 7.99, flavor: 'chocolate', brand: 'local' },

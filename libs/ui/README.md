@@ -31,7 +31,7 @@ After building your library with `ng build ui`, go to the dist folder `cd dist/u
 
 ## Running unit tests
 
-Run `ng test ui` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `npx nx test ui` to execute the unit tests via [Vitest](https://vitest.dev).
 
 ## Further help
 

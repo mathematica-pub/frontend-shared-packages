@@ -22,9 +22,10 @@ describe('XyChartComponent', () => {
       (component as any).scales.next({ x: 1, y: 2, categorical: 3 } as any);
     });
     it('calls next on scales', () => {
-      spyOn((component as any).scales, 'next');
+      vi.spyOn((component as any).scales, 'next').mockReturnValue(undefined);
       component.updateScales({ x: 4 } as any);
-      expect((component as any).scales.next).toHaveBeenCalledOnceWith({
+      expect((component as any).scales.next).toHaveBeenCalledTimes(1);
+      expect((component as any).scales.next).toHaveBeenCalledWith({
         x: 4,
         y: 2,
         categorical: 3,

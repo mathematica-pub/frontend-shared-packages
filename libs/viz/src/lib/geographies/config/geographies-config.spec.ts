@@ -1,10 +1,14 @@
+import type { MockInstance } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { VicGeographiesConfigBuilder } from './geographies-builder';
 import { GeographiesConfig } from './geographies-config';
 import { GeographiesAttributeDataLayer } from './layers/attribute-data-layer/attribute-data-layer';
 import { GeographiesLayer } from './layers/geographies-layer/geographies-layer';
 
-type Datum = { value: number; state: string };
+type Datum = {
+  value: number;
+  state: string;
+};
 const data = [
   { value: 1, state: 'AL' },
   { value: 2, state: 'AK' },
@@ -20,8 +24,19 @@ const features = [
   { name: 'California' },
   { name: 'Colorado' },
 ];
-function createConfig(): GeographiesConfig<Datum, { name: string }, any> {
-  return new VicGeographiesConfigBuilder<Datum, { name: string }>()
+function createConfig(): GeographiesConfig<
+  Datum,
+  {
+    name: string;
+  },
+  any
+> {
+  return new VicGeographiesConfigBuilder<
+    Datum,
+    {
+      name: string;
+    }
+  >()
     .boundary('boundary' as any)
     .featureIndexAccessor((d) => d.properties.name)
     .attributeDataLayer((layer) =>
@@ -41,7 +56,13 @@ function createConfig(): GeographiesConfig<Datum, { name: string }, any> {
 }
 
 describe('GeographiesConfig', () => {
-  let config: GeographiesConfig<Datum, { name: string }, any>;
+  let config: GeographiesConfig<
+    Datum,
+    {
+      name: string;
+    },
+    any
+  >;
 
   beforeEach(() => {
     config = undefined;
@@ -49,15 +70,17 @@ describe('GeographiesConfig', () => {
 
   describe('init()', () => {
     beforeEach(() => {
-      spyOn(
+      vi.spyOn(
         GeographiesAttributeDataLayer.prototype as any,
         'initPropertiesFromData'
+      ).mockReturnValue(undefined);
+      vi.spyOn(GeographiesConfig.prototype as any, 'setLayers').mockReturnValue(
+        undefined
       );
-      spyOn(GeographiesConfig.prototype as any, 'setLayers');
-      spyOn(
+      vi.spyOn(
         GeographiesConfig.prototype as any,
         'setLayerFeatureIndexAccessors'
-      );
+      ).mockReturnValue(undefined);
       config = createConfig();
     });
     it('calls initPropertiesFromData once', () => {
@@ -85,12 +108,11 @@ describe('GeographiesConfig', () => {
   });
 
   describe('setLayerFeatureIndexAccessors()', () => {
-    let featureAccessorSpy: jasmine.Spy;
+    let featureAccessorSpy: MockInstance;
     beforeEach(() => {
-      featureAccessorSpy = spyOn(
-        GeographiesLayer.prototype as any,
-        'setFeatureIndexAccessor'
-      );
+      featureAccessorSpy = vi
+        .spyOn(GeographiesLayer.prototype as any, 'setFeatureIndexAccessor')
+        .mockReturnValue(undefined);
       config = createConfig();
     });
     it('calls setFeatureValueAccessor once per layer', () => {

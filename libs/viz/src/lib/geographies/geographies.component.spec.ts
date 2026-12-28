@@ -5,7 +5,10 @@ import { MapChartComponent } from '../charts/map-chart/map-chart.component';
 import { VicGeographiesConfigBuilder } from './config/geographies-builder';
 import { GeographiesComponent } from './geographies.component';
 
-type Datum = { value: number; state: string };
+type Datum = {
+  value: number;
+  state: string;
+};
 
 describe('GeographiesComponent', () => {
   let component: GeographiesComponent<any, any, any>;
@@ -24,11 +27,17 @@ describe('GeographiesComponent', () => {
 
   describe('initFromConfig()', () => {
     beforeEach(() => {
-      spyOn(component, 'setChartScalesFromRanges');
-      spyOn(component, 'updateChartAttributeProperties');
+      vi.spyOn(component, 'setChartScalesFromRanges').mockReturnValue(
+        undefined
+      );
+      vi.spyOn(component, 'updateChartAttributeProperties').mockReturnValue(
+        undefined
+      );
       component.config = new VicGeographiesConfigBuilder<
         Datum,
-        { name: string }
+        {
+          name: string;
+        }
       >()
         .boundary('boundary' as any)
         .featureIndexAccessor((d) => d.properties.name)
@@ -61,8 +70,8 @@ describe('GeographiesComponent', () => {
 
   describe('setPropertiesFromRanges()', () => {
     beforeEach(() => {
-      spyOn(component, 'setProjection');
-      spyOn(component, 'setPath');
+      vi.spyOn(component, 'setProjection').mockReturnValue(undefined);
+      vi.spyOn(component, 'setPath').mockReturnValue(undefined);
     });
     it('calls setProjection once', () => {
       component.setChartScalesFromRanges();
@@ -77,13 +86,15 @@ describe('GeographiesComponent', () => {
   describe('updateChartAttributeProperties', () => {
     beforeEach(() => {
       component.chart = {
-        updateAttributeProperties: jasmine.createSpy(
-          'updateAttributeProperties'
-        ),
+        updateAttributeProperties: vi
+          .fn()
+          .mockName('updateAttributeProperties'),
       } as any;
       component.config = new VicGeographiesConfigBuilder<
         Datum,
-        { name: string }
+        {
+          name: string;
+        }
       >()
         .boundary('boundary' as any)
         .featureIndexAccessor((d) => d.properties.name)
@@ -106,22 +117,26 @@ describe('GeographiesComponent', () => {
             ])
         )
         .getConfig();
-      spyOn(
+      vi.spyOn(
         component.config.attributeDataLayer.attributeDimension,
         'getScale'
-      ).and.returnValue('attribute data scale');
+      ).mockReturnValue('attribute data scale');
     });
     it('calls getScale once', () => {
       component.updateChartAttributeProperties();
       expect(
         component.config.attributeDataLayer.attributeDimension.getScale
-      ).toHaveBeenCalledOnceWith();
+      ).toHaveBeenCalledTimes(1);
+      expect(
+        component.config.attributeDataLayer.attributeDimension.getScale
+      ).toHaveBeenCalledWith();
     });
     it('calls updateAttributeProperties once with the correct value', () => {
       component.updateChartAttributeProperties();
-      expect(
-        component.chart.updateAttributeProperties
-      ).toHaveBeenCalledOnceWith({
+      expect(component.chart.updateAttributeProperties).toHaveBeenCalledTimes(
+        1
+      );
+      expect(component.chart.updateAttributeProperties).toHaveBeenCalledWith({
         scale: 'attribute data scale' as any,
         config: component.config.attributeDataLayer.attributeDimension,
       });
@@ -130,8 +145,8 @@ describe('GeographiesComponent', () => {
 
   describe('drawMarks', () => {
     beforeEach(() => {
-      spyOn(component, 'drawMap');
-      spyOn(component, 'updateGeographyElements');
+      vi.spyOn(component, 'drawMap').mockReturnValue(undefined);
+      vi.spyOn(component, 'updateGeographyElements').mockReturnValue(undefined);
       component.chart.config = {
         transitionDuration: 200,
       } as any;

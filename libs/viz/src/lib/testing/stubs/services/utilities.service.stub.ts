@@ -1,7 +1,7 @@
 export class UtilitiesServiceStub {
-  objectOnNgChangesChangedNotFirstTime = jasmine.createSpy(
-    'objectOnNgChangesChangedNotFirstTime'
-  );
-  objectOnNgChangesChanged = jasmine.createSpy('objectOnNgChangesChanged');
-  isDate = jasmine.createSpy('isDate');
+  objectOnNgChangesChangedNotFirstTime = vi
+    .fn()
+    .mockName('objectOnNgChangesChangedNotFirstTime');
+  objectOnNgChangesChanged = vi.fn().mockName('objectOnNgChangesChanged');
+  isDate = vi.fn().mockName('isDate');
 }

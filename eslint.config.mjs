@@ -38,7 +38,13 @@ export default [
     },
   },
   {
-    files: ['**/*.spec.ts', '**/*.cy.ts', '**/*.stub.ts', '**/testing/**/*.ts', '**/cypress/**/*.ts'],
+    files: [
+      '**/*.spec.ts',
+      '**/*.cy.ts',
+      '**/*.stub.ts',
+      '**/testing/**/*.ts',
+      '**/cypress/**/*.ts',
+    ],
     languageOptions: {
       parser: tsparser,
       parserOptions: {
@@ -49,13 +55,14 @@ export default [
         ...globals.browser,
         ...globals.node,
         ...globals.es2021,
-        ...globals.jasmine,
         describe: 'readonly',
         it: 'readonly',
+        beforeAll: 'readonly',
         beforeEach: 'readonly',
+        afterAll: 'readonly',
         afterEach: 'readonly',
         expect: 'readonly',
-        spyOn: 'readonly',
+        vi: 'readonly',
         cy: 'readonly',
         Cypress: 'readonly',
       },

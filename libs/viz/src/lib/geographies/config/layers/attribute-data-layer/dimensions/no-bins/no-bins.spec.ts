@@ -12,11 +12,12 @@ describe('VicNoBinsAttributeDataDimension', () => {
 
   describe('setPropertiesFromData', () => {
     beforeEach(() => {
-      spyOn(dimension as any, 'setDomain');
+      vi.spyOn(dimension as any, 'setDomain').mockReturnValue(undefined);
     });
     it('calls setDomain once', () => {
       dimension.setPropertiesFromData([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      expect((dimension as any).setDomain).toHaveBeenCalledOnceWith([
+      expect((dimension as any).setDomain).toHaveBeenCalledTimes(1);
+      expect((dimension as any).setDomain).toHaveBeenCalledWith([
         1, 2, 3, 4, 5, 6, 7, 8, 9,
       ]);
     });

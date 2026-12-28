@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /* eslint-disable  @typescript-eslint/no-explicit-any */
 import { TestBed } from '@angular/core/testing';
 import { BehaviorSubject } from 'rxjs';
@@ -24,8 +25,8 @@ describe('XyPrimaryMarks abstract class', () => {
 
   describe('ngOnInit()', () => {
     beforeEach(() => {
-      spyOn(abstractClass, 'subscribeToRanges');
-      spyOn(abstractClass, 'subscribeToScales');
+      vi.spyOn(abstractClass, 'subscribeToRanges').mockReturnValue(undefined);
+      vi.spyOn(abstractClass, 'subscribeToScales').mockReturnValue(undefined);
     });
     it('calls subscribeToRanges()', () => {
       abstractClass.ngOnInit();
@@ -38,7 +39,7 @@ describe('XyPrimaryMarks abstract class', () => {
   });
 
   describe('subscribeToRanges', () => {
-    let setChartScalesFromRangesSpy: jasmine.Spy;
+    let setChartScalesFromRangesSpy: Mock;
     const startRanges = { x: [20, 400], y: [0, 100] } as Ranges;
     beforeEach(() => {
       abstractClass.chart = {
@@ -47,11 +48,10 @@ describe('XyPrimaryMarks abstract class', () => {
       (abstractClass.chart as any).ranges$ = (
         abstractClass.chart as any
       ).ranges.asObservable();
-      setChartScalesFromRangesSpy = spyOn(
-        abstractClass,
-        'setChartScalesFromRanges'
-      );
-      spyOn(abstractClass, 'initFromConfig');
+      setChartScalesFromRangesSpy = vi
+        .spyOn(abstractClass, 'setChartScalesFromRanges')
+        .mockReturnValue(undefined);
+      vi.spyOn(abstractClass, 'initFromConfig').mockReturnValue(undefined);
     });
 
     it('sets ranges to the emitted value from the subscription', () => {
@@ -69,7 +69,7 @@ describe('XyPrimaryMarks abstract class', () => {
       });
       it('calls setPropertiesFromRanges once with the correct values', () => {
         abstractClass.subscribeToRanges();
-        setChartScalesFromRangesSpy.calls.reset();
+        setChartScalesFromRangesSpy.mockClear();
         (abstractClass.chart as any).ranges.next('test range');
         expect(abstractClass.setChartScalesFromRanges).toHaveBeenCalledTimes(1);
       });
@@ -82,7 +82,7 @@ describe('XyPrimaryMarks abstract class', () => {
       });
       it('does not call setPropertiesFromRanges', () => {
         abstractClass.subscribeToRanges();
-        setChartScalesFromRangesSpy.calls.reset();
+        setChartScalesFromRangesSpy.mockClear();
         (abstractClass.chart as any).ranges.next('test range');
         expect(abstractClass.setChartScalesFromRanges).not.toHaveBeenCalled();
       });
@@ -102,7 +102,7 @@ describe('XyPrimaryMarks abstract class', () => {
       });
       it('does not call setPropertiesFromRanges', () => {
         abstractClass.subscribeToRanges();
-        setChartScalesFromRangesSpy.calls.reset();
+        setChartScalesFromRangesSpy.mockClear();
         (abstractClass.chart as any).ranges.next('test range');
         expect(abstractClass.setChartScalesFromRanges).not.toHaveBeenCalled();
       });
@@ -117,7 +117,7 @@ describe('XyPrimaryMarks abstract class', () => {
       abstractClass.chart.scales$ = (
         abstractClass.chart as any
       ).scales.asObservable();
-      spyOn(abstractClass, 'drawMarks');
+      vi.spyOn(abstractClass, 'drawMarks').mockReturnValue(undefined);
     });
 
     describe('if scales are defined', () => {

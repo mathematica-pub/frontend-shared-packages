@@ -5,7 +5,11 @@ import { OrdinalVisualValueDimension } from '../../data-dimensions/ordinal/ordin
 import { VicStackedAreaConfigBuilder } from './stacked-area-builder';
 import { StackedAreaConfig } from './stacked-area-config';
 
-type Datum = { date: Date; value: number; category: string };
+type Datum = {
+  date: Date;
+  value: number;
+  category: string;
+};
 const data = [
   { date: new Date('2020-01-01'), value: 1, category: 'a' },
   { date: new Date('2020-01-02'), value: 2, category: 'a' },
@@ -30,16 +34,21 @@ describe('StackedAreaConfig', () => {
   });
   describe('initPropertiesFromData()', () => {
     beforeEach(() => {
-      spyOn(
+      vi.spyOn(
         StackedAreaConfig.prototype as any,
         'setDimensionPropertiesFromData'
+      ).mockReturnValue(undefined);
+      vi.spyOn(
+        StackedAreaConfig.prototype as any,
+        'setValueIndicies'
+      ).mockReturnValue(undefined);
+      vi.spyOn(StackedAreaConfig.prototype as any, 'setSeries').mockReturnValue(
+        undefined
       );
-      spyOn(StackedAreaConfig.prototype as any, 'setValueIndicies');
-      spyOn(StackedAreaConfig.prototype as any, 'setSeries');
-      spyOn(
+      vi.spyOn(
         StackedAreaConfig.prototype as any,
         'initQuantitativeDomainFromStack'
-      );
+      ).mockReturnValue(undefined);
       config = createConfig();
     });
     it('calls setDimensionPropertiesFromData once', () => {
@@ -62,10 +71,22 @@ describe('StackedAreaConfig', () => {
 
   describe('setDimensionPropertiesFromData()', () => {
     beforeEach(() => {
-      spyOn(StackedAreaConfig.prototype as any, 'initPropertiesFromData');
-      spyOn(DateChartPositionDimension.prototype, 'setPropertiesFromData');
-      spyOn(NumberChartPositionDimension.prototype, 'setPropertiesFromData');
-      spyOn(OrdinalVisualValueDimension.prototype, 'setPropertiesFromData');
+      vi.spyOn(
+        StackedAreaConfig.prototype as any,
+        'initPropertiesFromData'
+      ).mockReturnValue(undefined);
+      vi.spyOn(
+        DateChartPositionDimension.prototype,
+        'setPropertiesFromData'
+      ).mockReturnValue(undefined);
+      vi.spyOn(
+        NumberChartPositionDimension.prototype,
+        'setPropertiesFromData'
+      ).mockReturnValue(undefined);
+      vi.spyOn(
+        OrdinalVisualValueDimension.prototype,
+        'setPropertiesFromData'
+      ).mockReturnValue(undefined);
       config = createConfig();
       (config as any).setDimensionPropertiesFromData();
     });
@@ -82,7 +103,10 @@ describe('StackedAreaConfig', () => {
 
   describe('setValueIndicies()', () => {
     beforeEach(() => {
-      spyOn(StackedAreaConfig.prototype as any, 'initPropertiesFromData');
+      vi.spyOn(
+        StackedAreaConfig.prototype as any,
+        'initPropertiesFromData'
+      ).mockReturnValue(undefined);
     });
     it('sets valueIndicies to an array of length 6', () => {
       config = createConfig();

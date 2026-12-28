@@ -8,7 +8,11 @@
     },
     "test": {
       "cache": true,
-      "inputs": ["default", "^production"]
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/vitest-base.config.mts"
+      ]
     },
     "lint": {
       "cache": true,
@@ -22,11 +26,21 @@
       "cache": true,
       "inputs": ["default", "^production"]
     },
-    "component-test": {
-      "cache": true,
-      "inputs": ["default", "^production"],
-      "dependsOn": ["^build", "build"]
-    },
+    "component-test": [
+      {
+        "cache": true,
+        "inputs": ["default", "^production"],
+        "dependsOn": ["^build", "build"]
+      },
+      {
+        "filter": {
+          "plugin": "@nx/cypress/plugin"
+        },
+        "options": {
+          "config-file": "./cypress.config.ts"
+        }
+      }
+    ],
     "publish": {
       "inputs": ["default", "^production"],
       "dependsOn": ["^build"]
@@ -48,7 +62,6 @@
       "default",
       "!{projectRoot}/tsconfig.spec.json",
       "!{projectRoot}/**/*.spec.[jt]s",
-      "!{projectRoot}/karma.conf.js",
       "!{projectRoot}/.eslintrc.json",
       "!{projectRoot}/eslint.config.js",
       "!{projectRoot}/cypress/**/*",
@@ -89,6 +102,18 @@
           "watchDepsName": "tsc:watch-deps"
         }
       }
+    },
+    {
+      "plugin": "@nx/cypress/plugin",
+      "options": {
+        "targetName": "e2e",
+        "ciTargetName": "e2e-ci",
+        "componentTestingTargetName": "component-test",
+        "openTargetName": "open-cypress"
+      }
     }
-  ]
+  ],
+  "affected": {
+    "legacy": true
+  }
 }

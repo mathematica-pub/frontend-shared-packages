@@ -2,12 +2,12 @@
 import { of } from 'rxjs';
 
 export class OverlayRefStub {
-  attach = jasmine.createSpy('attach');
-  detach = jasmine.createSpy('detach');
-  dispose = jasmine.createSpy('dispose');
-  addPanelClass = jasmine.createSpy('addPanelClass');
-  removePanelClass = jasmine.createSpy('removePanelClass');
-  updateSize = jasmine.createSpy('updateSize');
-  updatePositionStrategy = jasmine.createSpy('updatePositionStrategy');
+  attach = vi.fn().mockName('attach');
+  detach = vi.fn().mockName('detach');
+  dispose = vi.fn().mockName('dispose');
+  addPanelClass = vi.fn().mockName('addPanelClass');
+  removePanelClass = vi.fn().mockName('removePanelClass');
+  updateSize = vi.fn().mockName('updateSize');
+  updatePositionStrategy = vi.fn().mockName('updatePositionStrategy');
   backdropClick = of('click' as any);
 }

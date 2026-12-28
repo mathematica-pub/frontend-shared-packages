@@ -34,6 +34,9 @@ jobs:
             exit 1
           fi
 
+      - name: Verify Material Symbols icon subset covers all used icons
+        run: node scripts/material-symbols-subset.mjs --check
+
   lint:
     runs-on: ubuntu-latest
     timeout-minutes: 15

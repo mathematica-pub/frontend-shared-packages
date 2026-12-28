@@ -5,7 +5,10 @@ import { OrdinalVisualValueDimension } from '../../data-dimensions/ordinal/ordin
 import { VicBarsConfigBuilder } from './bars-builder';
 import { BarsConfig } from './bars-config';
 
-type Datum = { value: number; state: string };
+type Datum = {
+  value: number;
+  state: string;
+};
 const data = [
   { value: 1, state: 'AL' },
   { value: 2, state: 'AK' },
@@ -30,10 +33,21 @@ describe('BarsConfig', () => {
 
   describe('init()', () => {
     beforeEach(() => {
-      spyOn(BarsConfig.prototype as any, 'setDimensionPropertiesFromData');
-      spyOn(BarsConfig.prototype as any, 'setValueIndices');
-      spyOn(BarsConfig.prototype as any, 'setHasNegativeValues');
-      spyOn(BarsConfig.prototype as any, 'setBarsKeyFunction');
+      vi.spyOn(
+        BarsConfig.prototype as any,
+        'setDimensionPropertiesFromData'
+      ).mockReturnValue(undefined);
+      vi.spyOn(BarsConfig.prototype as any, 'setValueIndices').mockReturnValue(
+        undefined
+      );
+      vi.spyOn(
+        BarsConfig.prototype as any,
+        'setHasNegativeValues'
+      ).mockReturnValue(undefined);
+      vi.spyOn(
+        BarsConfig.prototype as any,
+        'setBarsKeyFunction'
+      ).mockReturnValue(undefined);
       config = getNewConfig();
     });
     it('calls setDimensionPropertiesFromData once', () => {
@@ -54,41 +68,52 @@ describe('BarsConfig', () => {
 
   describe('setDimensionPropertiesFromData()', () => {
     beforeEach(() => {
-      spyOn(BarsConfig.prototype as any, 'initPropertiesFromData');
-      spyOn(
+      vi.spyOn(
+        BarsConfig.prototype as any,
+        'initPropertiesFromData'
+      ).mockReturnValue(undefined);
+      vi.spyOn(
         NumberChartPositionDimension.prototype as any,
         'setPropertiesFromData'
-      );
-      spyOn(
+      ).mockReturnValue(undefined);
+      vi.spyOn(
         OrdinalChartPositionDimension.prototype as any,
         'setPropertiesFromData'
-      );
-      spyOn(
+      ).mockReturnValue(undefined);
+      vi.spyOn(
         OrdinalVisualValueDimension.prototype as any,
         'setPropertiesFromData'
-      );
+      ).mockReturnValue(undefined);
       config = getNewConfig();
       (config as any).setDimensionPropertiesFromData();
     });
     it('calls quantitative.setPropertiesFromData once', () => {
-      expect(
-        config.quantitative.setPropertiesFromData
-      ).toHaveBeenCalledOnceWith(data);
+      expect(config.quantitative.setPropertiesFromData).toHaveBeenCalledTimes(
+        1
+      );
+      expect(config.quantitative.setPropertiesFromData).toHaveBeenCalledWith(
+        data
+      );
     });
     it('calls ordinal.setPropertiesFromData once', () => {
-      expect(config.ordinal.setPropertiesFromData).toHaveBeenCalledOnceWith(
+      expect(config.ordinal.setPropertiesFromData).toHaveBeenCalledTimes(1);
+      expect(config.ordinal.setPropertiesFromData).toHaveBeenCalledWith(
         data,
         true
       );
     });
     it('calls categorical.setPropertiesFromData once', () => {
-      expect(config.color.setPropertiesFromData).toHaveBeenCalledOnceWith(data);
+      expect(config.color.setPropertiesFromData).toHaveBeenCalledTimes(1);
+      expect(config.color.setPropertiesFromData).toHaveBeenCalledWith(data);
     });
   });
 
   describe('setValueIndices()', () => {
     beforeEach(() => {
-      spyOn(BarsConfig.prototype as any, 'initPropertiesFromData');
+      vi.spyOn(
+        BarsConfig.prototype as any,
+        'initPropertiesFromData'
+      ).mockReturnValue(undefined);
     });
     it('returns the value indices of datums with unique ordinal values', () => {
       config = getNewConfig();
@@ -115,18 +140,21 @@ describe('BarsConfig', () => {
 
   describe('setHasNegativeValues()', () => {
     beforeEach(() => {
-      spyOn(BarsConfig.prototype as any, 'initPropertiesFromData');
+      vi.spyOn(
+        BarsConfig.prototype as any,
+        'initPropertiesFromData'
+      ).mockReturnValue(undefined);
       config = getNewConfig();
     });
     it('returns false if all values are positive', () => {
       config.quantitative.values = [1, 2, 3, 4, 5];
       (config as any).setHasNegativeValues();
-      expect(config.hasNegativeValues).toBeFalse();
+      expect(config.hasNegativeValues).toBe(false);
     });
     it('returns true if any values are negative', () => {
       config.quantitative.values = [1, 2, -3, 4, 5];
       (config as any).setHasNegativeValues();
-      expect(config.hasNegativeValues).toBeTrue();
+      expect(config.hasNegativeValues).toBe(true);
     });
   });
 });

@@ -11,8 +11,8 @@ describe('DateChartPositionDimension', () => {
   });
   describe('setPropertiesFromData', () => {
     beforeEach(() => {
-      spyOn(dimension as any, 'setValues');
-      spyOn(dimension as any, 'setDomain');
+      vi.spyOn(dimension as any, 'setValues').mockReturnValue(undefined);
+      vi.spyOn(dimension as any, 'setDomain').mockReturnValue(undefined);
     });
     it('calls setValues once', () => {
       dimension.setPropertiesFromData([
@@ -20,7 +20,8 @@ describe('DateChartPositionDimension', () => {
         new Date(2001, 2),
         new Date(2002, 2),
       ]);
-      expect((dimension as any).setValues).toHaveBeenCalledOnceWith([
+      expect((dimension as any).setValues).toHaveBeenCalledTimes(1);
+      expect((dimension as any).setValues).toHaveBeenCalledWith([
         new Date(2000, 2),
         new Date(2001, 2),
         new Date(2002, 2),

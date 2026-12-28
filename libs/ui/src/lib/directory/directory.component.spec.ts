@@ -1,16 +1,17 @@
+import type { Mock } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NgOnChangesUtilities } from '@mathstack/app-kit';
 import { HsiUiDirectoryComponent } from './directory.component';
 
 describe('DirectoryComponent', () => {
   let component: HsiUiDirectoryComponent;
   let fixture: ComponentFixture<HsiUiDirectoryComponent>;
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       imports: [HsiUiDirectoryComponent],
     }).compileComponents();
-  }));
+  });
   beforeEach(() => {
     fixture = TestBed.createComponent(HsiUiDirectoryComponent);
     component = fixture.componentInstance;
@@ -18,14 +19,16 @@ describe('DirectoryComponent', () => {
   });
 
   describe('ngOnChanges', () => {
-    let changesSpy: jasmine.Spy;
+    let changesSpy: Mock;
     beforeEach(() => {
-      changesSpy = spyOn(NgOnChangesUtilities, 'inputObjectChanged');
-      spyOn(component.state, 'next');
+      changesSpy = vi
+        .spyOn(NgOnChangesUtilities, 'inputObjectChanged')
+        .mockReturnValue(undefined);
+      vi.spyOn(component.state, 'next').mockReturnValue(undefined);
     });
     describe('when selection changes', () => {
       it('should update state', () => {
-        changesSpy.and.returnValue(true);
+        changesSpy.mockReturnValue(true);
         component.selection = {
           activePath: 'activePath',
           selectedItem: 'selectedItem',
@@ -33,9 +36,8 @@ describe('DirectoryComponent', () => {
         component.ngOnChanges({
           selection: { currentValue: component.selection },
         } as any);
-        expect(component.state.next).toHaveBeenCalledOnceWith(
-          component.selection
-        );
+        expect(component.state.next).toHaveBeenCalledTimes(1);
+        expect(component.state.next).toHaveBeenCalledWith(component.selection);
       });
     });
   });
