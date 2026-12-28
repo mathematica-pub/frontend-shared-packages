@@ -111,9 +111,20 @@ jobs:
         shell: bash
 
       - name: Publish packages
+        id: publish
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npx nx release publish --access public --provenance
+          AWS_REGION: us-east-1
+        run: |
+          PUBLISH_LOG=$(mktemp)
+          trap 'rm -f "$PUBLISH_LOG"' EXIT
+          npx nx release publish --access public --provenance 2>&1 | tee "$PUBLISH_LOG"
+
+          VERSION=$(node -p "require('./libs/viz/package.json').version")
+          if [[ "${VERSION%%+*}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && grep -qE 'Published to .* with tag "latest"' "$PUBLISH_LOG"; then
+            echo "stable_published=true" >> "$GITHUB_OUTPUT"
+          fi
+        shell: bash
 
       - name: Get published version
         id: version
@@ -123,7 +134,7 @@ jobs:
         shell: bash
 
       - name: Send Slack notification
-        if: success()
+        if: steps.publish.outputs.stable_published == 'true'
         run: |
           if ! curl --fail-with-body -X POST -H "Content-type: application/json" --data-raw "{
             \"text\": \"📦 Packages v${{ steps.version.outputs.version }} have been published to npm!\",
