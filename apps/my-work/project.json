@@ -12,6 +12,7 @@
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:application",
+      "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/my-work",
         "index": "apps/my-work/src/index.html",
@@ -50,11 +51,11 @@
           "extractLicenses": false,
           "sourceMap": true
         }
-      },
-      "defaultConfiguration": "production"
+      }
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
+      "defaultConfiguration": "development",
       "configurations": {
         "production": {
           "buildTarget": "my-work:build:production"
@@ -63,7 +64,9 @@
           "buildTarget": "my-work:build:development"
         }
       },
-      "defaultConfiguration": "development"
+      "readyWhen": {
+        "signal": true
+      }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -92,10 +95,10 @@
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
+      "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["apps/my-work/**/*.ts", "apps/my-work/**/*.html"]
-      },
-      "outputs": ["{options.outputFile}"]
+      }
     }
   }
 }

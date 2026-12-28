@@ -12,6 +12,8 @@
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:ng-packagr",
+      "defaultConfiguration": "production",
+      "outputs": ["{workspaceRoot}/dist/viz"],
       "options": {
         "project": "libs/viz/ng-package.json"
       },
@@ -22,11 +24,7 @@
         "development": {
           "tsConfig": "libs/viz/tsconfig.lib.json"
         }
-      },
-      "defaultConfiguration": "production",
-      "outputs": [
-        "{workspaceRoot}/dist/viz"
-      ]
+      }
     },
     "build-release": {
       "executor": "nx:run-commands",
@@ -52,23 +50,9 @@
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
+      "outputs": ["{options.outputFile}"],
       "options": {
-        "lintFilePatterns": [
-          "libs/viz/**/*.ts",
-          "libs/viz/**/*.html"
-        ]
-      },
-      "outputs": [
-        "{options.outputFile}"
-      ]
-    },
-    "component-test": {
-      "executor": "@nx/cypress:cypress",
-      "options": {
-        "cypressConfig": "libs/viz/cypress.config.ts",
-        "testingType": "component",
-        "skipServe": true,
-        "devServerTarget": "demo-app:build:devleopment"
+        "lintFilePatterns": ["libs/viz/**/*.ts", "libs/viz/**/*.html"]
       }
     },
     "cypress-local": {

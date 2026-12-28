@@ -11,7 +11,7 @@
     "hast-util-from-parse5": "^8.0.1",
     "html-entities": "^2.5.2",
     "lodash-es": "^4.17.21",
-    "parse5": "^7.1.2",
+    "parse5": "^8.1.1",
     "rehype": "^13.0.1",
     "rehype-autolink-headings": "^7.1.0",
     "rehype-raw": "^7.0.0",

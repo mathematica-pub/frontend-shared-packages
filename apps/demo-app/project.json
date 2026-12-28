@@ -12,6 +12,8 @@
   "targets": {
     "build": {
       "executor": "@angular-devkit/build-angular:application",
+      "dependsOn": ["^build"],
+      "defaultConfiguration": "production",
       "options": {
         "outputPath": "dist/demo-app",
         "index": "apps/demo-app/src/index.html",
@@ -66,12 +68,12 @@
           "extractLicenses": false,
           "sourceMap": true
         }
-      },
-      "dependsOn": ["^build"],
-      "defaultConfiguration": "production"
+      }
     },
     "serve": {
       "executor": "@angular-devkit/build-angular:dev-server",
+      "defaultConfiguration": "development",
+      "dependsOn": ["^build"],
       "configurations": {
         "production": {
           "buildTarget": "demo-app:build:production"
@@ -80,8 +82,9 @@
           "buildTarget": "demo-app:build:development"
         }
       },
-      "defaultConfiguration": "development",
-      "dependsOn": ["^build"]
+      "readyWhen": {
+        "signal": true
+      }
     },
     "extract-i18n": {
       "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -115,10 +118,10 @@
     },
     "lint": {
       "executor": "@angular-eslint/builder:lint",
+      "outputs": ["{options.outputFile}"],
       "options": {
         "lintFilePatterns": ["apps/demo-app/**/*.ts", "apps/demo-app/**/*.html"]
-      },
-      "outputs": ["{options.outputFile}"]
+      }
     }
   }
 }
