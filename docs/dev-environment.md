@@ -27,6 +27,9 @@ The beta release process is as follows:
 3. Check the workflow run for the result and installation command. An automated comment will
    also be left on the PR.
 
+Slack notifications are sent only when a stable package is published, not for beta releases or
+publish runs that skip existing versions.
+
 ## Running applications (e.g. demo-app, my-work) with deployed libraries
 
 To run all apps with the lastest version of all `libs` deployed to npm, set your aws credentials,
