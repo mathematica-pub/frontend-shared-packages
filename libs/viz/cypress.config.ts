@@ -3,7 +3,9 @@ import { defineConfig } from 'cypress';
 
 export default defineConfig({
   component: {
-    ...nxComponentTestingPreset(__filename),
+    ...nxComponentTestingPreset(__filename, {
+      buildTarget: 'demo-app:build:development',
+    }),
     justInTimeCompile: false,
   },
 });

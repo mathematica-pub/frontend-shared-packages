@@ -16,7 +16,7 @@ describe('PrimaryMarks abstract class', () => {
   describe('ngOnChanges()', () => {
     let configChange: any;
     beforeEach(() => {
-      spyOn(abstractClass, 'initFromConfig');
+      vi.spyOn(abstractClass, 'initFromConfig').mockReturnValue(undefined);
       configChange = {
         config: new SimpleChange({ num: 'one' }, { num: 'two' }, false),
       };
@@ -48,7 +48,9 @@ describe('PrimaryMarks abstract class', () => {
 
   describe('initFromConfig()', () => {
     beforeEach(() => {
-      spyOn(abstractClass, 'setChartScalesFromRanges');
+      vi.spyOn(abstractClass, 'setChartScalesFromRanges').mockReturnValue(
+        undefined
+      );
       abstractClass.initFromConfig();
     });
     it('calls setChartScalesFromRanges()', () => {

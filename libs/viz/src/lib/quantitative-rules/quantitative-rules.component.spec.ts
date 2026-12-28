@@ -23,10 +23,10 @@ describe('QuantitativeRulesComponent', () => {
 
   describe('drawMarks()', () => {
     beforeEach(() => {
-      spyOn(component, 'getTransitionDuration').and.returnValue(50);
-      spyOn(component, 'drawRules');
-      spyOn(component, 'drawLabels');
-      spyOn(component, 'chartScalesMatchConfigOrientation').and.returnValue(
+      vi.spyOn(component, 'getTransitionDuration').mockReturnValue(50);
+      vi.spyOn(component, 'drawRules').mockReturnValue(undefined);
+      vi.spyOn(component, 'drawLabels').mockReturnValue(undefined);
+      vi.spyOn(component, 'chartScalesMatchConfigOrientation').mockReturnValue(
         true
       );
       component.config = {
@@ -40,11 +40,13 @@ describe('QuantitativeRulesComponent', () => {
     });
     it('calls drawRules once with transitionDuration', () => {
       component.drawMarks();
-      expect(component.drawRules).toHaveBeenCalledOnceWith(50);
+      expect(component.drawRules).toHaveBeenCalledTimes(1);
+      expect(component.drawRules).toHaveBeenCalledWith(50);
     });
     it('calls drawLabels once with transitionDuration if config.labels is truthy', () => {
       component.drawMarks();
-      expect(component.drawLabels).toHaveBeenCalledOnceWith(50);
+      expect(component.drawLabels).toHaveBeenCalledTimes(1);
+      expect(component.drawLabels).toHaveBeenCalledWith(50);
     });
   });
 });

@@ -23,12 +23,14 @@ describe('StackedBarsEventsDirective', () => {
     };
     stackedBarsStub = {
       bars$: of(selectAll([barElement])),
-      getSourceDatumFromStackedBarDatum: jasmine
-        .createSpy('getSourceDatumFromStackedBarDatum')
-        .and.returnValue({ d: 1 }),
-      getTooltipData: jasmine
-        .createSpy('getTooltipData')
-        .and.returnValue({ tooltip: 'data' }),
+      getSourceDatumFromStackedBarDatum: vi
+        .fn()
+        .mockName('getSourceDatumFromStackedBarDatum')
+        .mockReturnValue({ d: 1 }),
+      getTooltipData: vi
+        .fn()
+        .mockName('getTooltipData')
+        .mockReturnValue({ tooltip: 'data' }),
     };
     TestBed.configureTestingModule({
       providers: [
@@ -41,27 +43,27 @@ describe('StackedBarsEventsDirective', () => {
     directive.interactionOutput = new EventEmitter();
     directive.hoverActions = [
       {
-        onStart: jasmine.createSpy('hoverOnStart'),
-        onEnd: jasmine.createSpy('hoverOnEnd'),
+        onStart: vi.fn().mockName('hoverOnStart'),
+        onEnd: vi.fn().mockName('hoverOnEnd'),
       },
     ];
     directive.hoverMoveActions = [
       {
-        onStart: jasmine.createSpy('hoverMoveOnStart'),
-        onEnd: jasmine.createSpy('hoverMoveOnEnd'),
-        initialize: jasmine.createSpy('hoverMoveInit'),
+        onStart: vi.fn().mockName('hoverMoveOnStart'),
+        onEnd: vi.fn().mockName('hoverMoveOnEnd'),
+        initialize: vi.fn().mockName('hoverMoveInit'),
       },
     ];
     directive.clickActions = [
       {
-        onStart: jasmine.createSpy('clickOnStart'),
-        onEnd: jasmine.createSpy('clickOnEnd'),
+        onStart: vi.fn().mockName('clickOnStart'),
+        onEnd: vi.fn().mockName('clickOnEnd'),
       },
     ];
     directive.inputEventActions = [
       {
-        onStart: jasmine.createSpy('inputOnStart'),
-        onEnd: jasmine.createSpy('inputOnEnd'),
+        onStart: vi.fn().mockName('inputOnStart'),
+        onEnd: vi.fn().mockName('inputOnEnd'),
       },
     ];
     directive.preventAction = {
@@ -74,10 +76,9 @@ describe('StackedBarsEventsDirective', () => {
     (directive as any).inputEvent$ = of(true);
   });
 
-  it('should get elements as observable', (done) => {
+  it('should get elements as observable', async () => {
     directive.getElements().subscribe((els: any[]) => {
       expect(els[0]).toBe(barElement);
-      done();
     });
   });
 
@@ -107,7 +108,7 @@ describe('StackedBarsEventsDirective', () => {
     expect(directive.positionY).toBe(5);
   });
 
-  it('should emit interaction output', (done) => {
+  it('should emit interaction output', async () => {
     const output = {
       origin: barElement,
       positionX: 1,
@@ -122,102 +123,109 @@ describe('StackedBarsEventsDirective', () => {
     };
     directive.interactionOutput.subscribe((val: any) => {
       expect(val).toEqual(output);
-      done();
     });
     directive.emitInteractionOutput(output as any);
   });
 
   it('should handle onEnter for hover', () => {
-    spyOn(directive as any, 'isEventAllowed').and.callFake(
+    vi.spyOn(directive as any, 'isEventAllowed').mockImplementation(
       (type) => type === EventType.Hover
     );
-    spyOn(directive as any, 'setPositionsFromElement');
-    spyOn(directive as any, 'runActions');
+    vi.spyOn(directive as any, 'setPositionsFromElement').mockReturnValue(
+      undefined
+    );
+    vi.spyOn(directive as any, 'runActions').mockReturnValue(undefined);
     directive.onEnter({} as any, barElement);
     expect((directive as any).setPositionsFromElement).toHaveBeenCalled();
     expect((directive as any).runActions).toHaveBeenCalledWith(
       directive.hoverActions,
-      jasmine.any(Function)
+      expect.any(Function)
     );
   });
 
   it('should handle onEnter for hoverMove', () => {
-    spyOn(directive as any, 'isEventAllowed').and.callFake(
+    vi.spyOn(directive as any, 'isEventAllowed').mockImplementation(
       (type) => type === EventType.HoverMove
     );
-    spyOn(directive as any, 'runActions');
+    vi.spyOn(directive as any, 'runActions').mockReturnValue(undefined);
     directive.onEnter({} as any, barElement);
     expect((directive as any).runActions).toHaveBeenCalledWith(
       directive.hoverMoveActions,
-      jasmine.any(Function)
+      expect.any(Function)
     );
   });
 
   it('should handle onMove', () => {
-    spyOn(directive as any, 'isEventAllowed').and.returnValue(true);
-    spyOn(directive as any, 'setPositionsFromPointer');
+    vi.spyOn(directive as any, 'isEventAllowed').mockReturnValue(true);
+    vi.spyOn(directive as any, 'setPositionsFromPointer').mockReturnValue(
+      undefined
+    );
     directive.onMove({} as any, barElement);
     expect((directive as any).setPositionsFromPointer).toHaveBeenCalled();
     expect(directive.hoverMoveActions[0].onStart).toHaveBeenCalled();
   });
 
   it('should handle onLeave for hover', () => {
-    spyOn(directive as any, 'isEventAllowed').and.callFake(
+    vi.spyOn(directive as any, 'isEventAllowed').mockImplementation(
       (type) => type === EventType.Hover
     );
-    spyOn(directive as any, 'resetDirective');
+    vi.spyOn(directive as any, 'resetDirective').mockReturnValue(undefined);
     directive.onLeave({} as any, barElement);
     expect(directive.hoverActions[0].onEnd).toHaveBeenCalled();
     expect((directive as any).resetDirective).toHaveBeenCalled();
   });
 
   it('should handle onLeave for hoverMove', () => {
-    spyOn(directive as any, 'isEventAllowed').and.callFake(
+    vi.spyOn(directive as any, 'isEventAllowed').mockImplementation(
       (type) => type === EventType.HoverMove
     );
-    spyOn(directive as any, 'resetDirective');
+    vi.spyOn(directive as any, 'resetDirective').mockReturnValue(undefined);
     directive.onLeave({} as any, barElement);
     expect(directive.hoverMoveActions[0].onEnd).toHaveBeenCalled();
     expect((directive as any).resetDirective).toHaveBeenCalled();
   });
 
   it('should handle onClick when click is allowed and hover event exists', () => {
-    spyOn(directive as any, 'hasEvent').and.returnValue(true);
-    spyOn(directive as any, 'setPositionsFromElement');
-    spyOn(directive as any, 'runActions');
+    vi.spyOn(directive as any, 'hasEvent').mockReturnValue(true);
+    vi.spyOn(directive as any, 'setPositionsFromElement').mockReturnValue(
+      undefined
+    );
+    vi.spyOn(directive as any, 'runActions').mockReturnValue(undefined);
     directive.onClick({} as any, barElement);
     expect((directive as any).setPositionsFromElement).toHaveBeenCalled();
     expect((directive as any).runActions).toHaveBeenCalledWith(
       directive.clickActions,
-      jasmine.any(Function)
+      expect.any(Function)
     );
   });
 
   it('should handle onClick when click is allowed and hover event does not exist', () => {
-    spyOn(directive as any, 'hasEvent').and.returnValue(false);
-    spyOn(directive as any, 'setPositionsFromPointer');
-    spyOn(directive as any, 'runActions');
+    vi.spyOn(directive as any, 'hasEvent').mockReturnValue(false);
+    vi.spyOn(directive as any, 'setPositionsFromPointer').mockReturnValue(
+      undefined
+    );
+    vi.spyOn(directive as any, 'runActions').mockReturnValue(undefined);
     directive.onClick({} as any, barElement);
     expect((directive as any).setPositionsFromPointer).toHaveBeenCalled();
     expect((directive as any).runActions).toHaveBeenCalledWith(
       directive.clickActions,
-      jasmine.any(Function)
+      expect.any(Function)
     );
   });
 
   it('should handle onClickRemove', () => {
-    spyOn(directive as any, 'runActions');
-    spyOn(directive as any, 'resetDirective');
+    vi.spyOn(directive as any, 'runActions').mockReturnValue(undefined);
+    vi.spyOn(directive as any, 'resetDirective').mockReturnValue(undefined);
     directive.onClickRemove();
     expect((directive as any).runActions).toHaveBeenCalledWith(
       directive.clickActions,
-      jasmine.any(Function)
+      expect.any(Function)
     );
     expect((directive as any).resetDirective).toHaveBeenCalled();
   });
 
   it('should handle onInputEvent with value', () => {
-    spyOn(directive as any, 'isEventAllowed').and.returnValue(true);
+    vi.spyOn(directive as any, 'isEventAllowed').mockReturnValue(true);
     directive.onInputEvent('foo');
     expect(directive.inputEventActions[0].onStart).toHaveBeenCalledWith(
       directive,
@@ -226,7 +234,7 @@ describe('StackedBarsEventsDirective', () => {
   });
 
   it('should handle onInputEvent with null', () => {
-    spyOn(directive as any, 'isEventAllowed').and.returnValue(true);
+    vi.spyOn(directive as any, 'isEventAllowed').mockReturnValue(true);
     directive.onInputEvent(null);
     expect(directive.inputEventActions[0].onEnd).toHaveBeenCalledWith(
       directive,
@@ -248,7 +256,7 @@ describe('StackedBarsEventsDirective', () => {
     directive.stackDatum = stackDatum;
     const output = directive.getInteractionOutput(EventType.Hover);
     expect(output).toEqual(
-      jasmine.objectContaining({
+      expect.objectContaining({
         tooltip: 'data',
         origin: barElement,
         anchor: {

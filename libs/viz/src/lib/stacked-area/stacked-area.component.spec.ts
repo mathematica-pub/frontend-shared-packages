@@ -4,7 +4,11 @@ import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { VicStackedAreaConfigBuilder } from './config/stacked-area-builder';
 import { StackedAreaComponent } from './stacked-area.component';
 
-type Datum = { date: Date; value: number; category: string };
+type Datum = {
+  date: Date;
+  value: number;
+  category: string;
+};
 
 describe('StackedAreaComponent', () => {
   let component: StackedAreaComponent<any, string>;

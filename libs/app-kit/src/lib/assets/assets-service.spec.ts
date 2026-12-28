@@ -32,22 +32,21 @@ describe('AssetsService', () => {
 
   describe('getAsset()', () => {
     beforeEach(() => {
-      spyOn(service as any, 'fetchAsset').and.returnValue(of('asset text'));
+      vi.spyOn(service as any, 'fetchAsset').mockReturnValue(of('asset text'));
     });
-    it('calls fetch asset if asset does not exist in assets object', (done) => {
+    it('calls fetch asset if asset does not exist in assets object', async () => {
       service.getAsset('test', AdkAssetResponse.Text).subscribe(() => {
-        expect(service['fetchAsset']).toHaveBeenCalledOnceWith(
+        expect(service['fetchAsset']).toHaveBeenCalledTimes(1);
+        expect(service['fetchAsset']).toHaveBeenCalledWith(
           'test',
           AdkAssetResponse.Text
         );
-        done();
       });
     });
-    it('does not call fetch asset if asset exists in assets object', (done) => {
+    it('does not call fetch asset if asset exists in assets object', async () => {
       service['assets']['test'] = of('asset text');
       service.getAsset('test', AdkAssetResponse.Text).subscribe(() => {
         expect(service['fetchAsset']).not.toHaveBeenCalled();
-        done();
       });
     });
   });

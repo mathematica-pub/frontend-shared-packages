@@ -26,12 +26,13 @@ describe('TabItemComponent', () => {
 
   describe('ngOnChanges', () => {
     beforeEach(() => {
-      spyOn(service.activeTab, 'next');
+      vi.spyOn(service.activeTab, 'next').mockReturnValue(undefined);
     });
     it('should call activeTab next on service if isActive is true', () => {
       component.isActive = true;
       component.ngOnChanges();
-      expect(service.activeTab.next).toHaveBeenCalledOnceWith(component);
+      expect(service.activeTab.next).toHaveBeenCalledTimes(1);
+      expect(service.activeTab.next).toHaveBeenCalledWith(component);
     });
     it('should not call selectTab if isActive is false', () => {
       component.isActive = false;

@@ -19,14 +19,17 @@ describe('MapChartComponent', () => {
 
   describe('updateAttributeProperties', () => {
     it('calls next on updateAttributeProperties', () => {
-      spyOn((component as any).attributeProperties, 'next');
+      vi.spyOn((component as any).attributeProperties, 'next').mockReturnValue(
+        undefined
+      );
       component.updateAttributeProperties({
         scale: 'test scale',
         config: 'test config',
       } as any);
-      expect(
-        (component as any).attributeProperties.next
-      ).toHaveBeenCalledOnceWith({
+      expect((component as any).attributeProperties.next).toHaveBeenCalledTimes(
+        1
+      );
+      expect((component as any).attributeProperties.next).toHaveBeenCalledWith({
         scale: 'test scale',
         config: 'test config',
       });

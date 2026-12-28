@@ -14,9 +14,9 @@ describe('VicCustomBreaksAttributeDataDimension', () => {
 
   describe('setPropertiesFromData', () => {
     beforeEach(() => {
-      spyOn(dimension as any, 'setDomain');
-      spyOn(dimension as any, 'setNumBins');
-      spyOn(dimension as any, 'setRange');
+      vi.spyOn(dimension as any, 'setDomain').mockReturnValue(undefined);
+      vi.spyOn(dimension as any, 'setNumBins').mockReturnValue(undefined);
+      vi.spyOn(dimension as any, 'setRange').mockReturnValue(undefined);
     });
     it('calls setDomainAndBins once', () => {
       dimension.setPropertiesFromData();
@@ -51,7 +51,11 @@ describe('VicCustomBreaksAttributeDataDimension', () => {
   });
 
   describe('integration: the scale generates the expected color for a value with the default scale (D3 scaleThreshold)', () => {
-    type IceCream = { price: number; flavor: string; state: string };
+    type IceCream = {
+      price: number;
+      flavor: string;
+      state: string;
+    };
     let dimension: CustomBreaksBinsAttributeDataDimension<IceCream>;
     const data: IceCream[] = [
       { price: 7.99, flavor: 'chocolate', state: 'AL' },

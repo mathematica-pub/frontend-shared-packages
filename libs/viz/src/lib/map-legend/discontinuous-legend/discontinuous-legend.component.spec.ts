@@ -26,7 +26,7 @@ describe('DiscontinuousLegendComponent', () => {
       component.config = new CategoricalBinsAttributeDataDimension<any>({
         domain: ['one', 'two', 'three'],
       } as CategoricalBinsOptions<any>);
-      spyOn(component.config, 'getDomain').and.returnValue('domain' as any);
+      vi.spyOn(component.config, 'getDomain').mockReturnValue('domain' as any);
     });
     it('integration: should return this.config.domain if binType == categorical', () => {
       expect(component.getValuesFromScale()).toEqual('domain' as any);

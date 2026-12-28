@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NumberDimension } from './number-dimension';
@@ -15,12 +16,14 @@ describe('NumberDimension', () => {
   });
 
   describe('setDomain', () => {
-    let calcSpy: jasmine.Spy;
+    let calcSpy: MockInstance;
     beforeEach(() => {
-      calcSpy = spyOn(dimension as any, 'getCalculatedDomain').and.returnValue([
-        10, 50,
-      ]);
-      spyOn(dimension as any, 'setDomainIncludesZero');
+      calcSpy = vi
+        .spyOn(dimension as any, 'getCalculatedDomain')
+        .mockReturnValue([10, 50]);
+      vi.spyOn(dimension as any, 'setDomainIncludesZero').mockReturnValue(
+        undefined
+      );
     });
     describe('user did not specify domain', () => {
       beforeEach(() => {
@@ -31,9 +34,12 @@ describe('NumberDimension', () => {
           dimension.setDomain([20, 80]);
         });
         it('calls getCalculatedDomain once with correct value', () => {
-          expect(
-            (dimension as any).getCalculatedDomain
-          ).toHaveBeenCalledOnceWith([20, 80]);
+          expect((dimension as any).getCalculatedDomain).toHaveBeenCalledTimes(
+            1
+          );
+          expect((dimension as any).getCalculatedDomain).toHaveBeenCalledWith([
+            20, 80,
+          ]);
         });
         it('sets calculatedDomain to the return value of getCalculatedDomain', () => {
           expect((dimension as any).calculatedDomain).toEqual([10, 50]);
@@ -49,9 +55,12 @@ describe('NumberDimension', () => {
           dimension.setDomain();
         });
         it('calls getCalculatedDomain once with correct value', () => {
-          expect(
-            (dimension as any).getCalculatedDomain
-          ).toHaveBeenCalledOnceWith([1, 5]);
+          expect((dimension as any).getCalculatedDomain).toHaveBeenCalledTimes(
+            1
+          );
+          expect((dimension as any).getCalculatedDomain).toHaveBeenCalledWith([
+            1, 5,
+          ]);
         });
         it('sets calculatedDomain to the return value of getCalculatedDomain', () => {
           expect((dimension as any).calculatedDomain).toEqual([10, 50]);
@@ -70,9 +79,12 @@ describe('NumberDimension', () => {
           dimension.setDomain([20, 80]);
         });
         it('calls getCalculatedDomain once with correct value', () => {
-          expect(
-            (dimension as any).getCalculatedDomain
-          ).toHaveBeenCalledOnceWith([5, 1]);
+          expect((dimension as any).getCalculatedDomain).toHaveBeenCalledTimes(
+            1
+          );
+          expect((dimension as any).getCalculatedDomain).toHaveBeenCalledWith([
+            5, 1,
+          ]);
         });
         it('sets calculatedDomain to the return value of getCalculatedDomain', () => {
           expect((dimension as any).calculatedDomain).toEqual([10, 50]);
@@ -89,9 +101,12 @@ describe('NumberDimension', () => {
           dimension.setDomain();
         });
         it('calls getCalculatedDomain once with correct value', () => {
-          expect(
-            (dimension as any).getCalculatedDomain
-          ).toHaveBeenCalledOnceWith([5, 1]);
+          expect((dimension as any).getCalculatedDomain).toHaveBeenCalledTimes(
+            1
+          );
+          expect((dimension as any).getCalculatedDomain).toHaveBeenCalledWith([
+            5, 1,
+          ]);
         });
         it('sets calculatedDomain to the return value of getCalculatedDomain', () => {
           expect((dimension as any).calculatedDomain).toEqual([10, 50]);
@@ -134,22 +149,22 @@ describe('NumberDimension', () => {
     it('sets domainIncludesZero to true if zero is in the domain', () => {
       (dimension as any).calculatedDomain = [0, 5];
       (dimension as any).setDomainIncludesZero();
-      expect((dimension as any).domainIncludesZero).toBeTrue();
+      expect((dimension as any).domainIncludesZero).toBe(true);
     });
     it('sets domainIncludesZero to true if zero is in the domain', () => {
       (dimension as any).calculatedDomain = [-5, 5];
       (dimension as any).setDomainIncludesZero();
-      expect((dimension as any).domainIncludesZero).toBeTrue();
+      expect((dimension as any).domainIncludesZero).toBe(true);
     });
     it('sets domainIncludesZero to true if zero is in the domain', () => {
       (dimension as any).calculatedDomain = [-5, 0];
       (dimension as any).setDomainIncludesZero();
-      expect((dimension as any).domainIncludesZero).toBeTrue();
+      expect((dimension as any).domainIncludesZero).toBe(true);
     });
     it('sets domainIncludesZero to false if zero is not in the domain', () => {
       (dimension as any).calculatedDomain = [-5, -1];
       (dimension as any).setDomainIncludesZero();
-      expect((dimension as any).domainIncludesZero).toBeFalse();
+      expect((dimension as any).domainIncludesZero).toBe(false);
     });
   });
 });

@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -9,7 +10,11 @@ import { BarDatum, BarsComponent } from './bars.component';
 import { VicBarsConfigBuilder } from './config/bars-builder';
 import { BarsConfig } from './config/bars-config';
 
-type Datum = { value: number; state: string; fruit: string };
+type Datum = {
+  value: number;
+  state: string;
+  fruit: string;
+};
 
 const data = [
   { value: 1, state: 'AL', fruit: 'apple' },
@@ -74,38 +79,45 @@ describe('BarsComponent', () => {
         y: [3, 4],
       } as any;
       component.chart = {
-        updateScales: jasmine.createSpy('updatesScales'),
+        updateScales: vi.fn().mockName('updatesScales'),
       } as any;
     });
     describe('chart is horizontal', () => {
       beforeEach(() => {
         component.config = horizontalConfig();
-        spyOn(component.config.color, 'getScale').and.returnValue(
+        vi.spyOn(component.config.color, 'getScale').mockReturnValue(
           'categorical scale' as any
         );
-        spyOn(component.config.ordinal, 'getScaleFromRange').and.returnValue(
+        vi.spyOn(component.config.ordinal, 'getScaleFromRange').mockReturnValue(
           'ordinal scale' as any
         );
-        spyOn(
+        vi.spyOn(
           component.config.quantitative,
           'getScaleFromRange'
-        ).and.returnValue('quantitative scale' as any);
+        ).mockReturnValue('quantitative scale' as any);
       });
       it('calls the scale for x dimension once', () => {
         component.setChartScalesFromRanges(true);
         expect(
           component.config.quantitative.getScaleFromRange
-        ).toHaveBeenCalledOnceWith([1, 2]);
+        ).toHaveBeenCalledTimes(1);
+        expect(
+          component.config.quantitative.getScaleFromRange
+        ).toHaveBeenCalledWith([1, 2]);
       });
       it('calls the scale for y dimension once', () => {
         component.setChartScalesFromRanges(false);
         expect(
           component.config.ordinal.getScaleFromRange
-        ).toHaveBeenCalledOnceWith([3, 4]);
+        ).toHaveBeenCalledTimes(1);
+        expect(component.config.ordinal.getScaleFromRange).toHaveBeenCalledWith(
+          [3, 4]
+        );
       });
       it('calls updateScales once with the correct value', () => {
         component.setChartScalesFromRanges(false);
-        expect(component.chart.updateScales).toHaveBeenCalledOnceWith({
+        expect(component.chart.updateScales).toHaveBeenCalledTimes(1);
+        expect(component.chart.updateScales).toHaveBeenCalledWith({
           x: 'quantitative scale',
           y: 'ordinal scale',
           useTransition: false,
@@ -115,32 +127,39 @@ describe('BarsComponent', () => {
     describe('chart is vertical', () => {
       beforeEach(() => {
         component.config = verticalConfig();
-        spyOn(component.config.color, 'getScale').and.returnValue(
+        vi.spyOn(component.config.color, 'getScale').mockReturnValue(
           'categorical scale' as any
         );
-        spyOn(component.config.ordinal, 'getScaleFromRange').and.returnValue(
+        vi.spyOn(component.config.ordinal, 'getScaleFromRange').mockReturnValue(
           'ordinal scale' as any
         );
-        spyOn(
+        vi.spyOn(
           component.config.quantitative,
           'getScaleFromRange'
-        ).and.returnValue('quantitative scale' as any);
+        ).mockReturnValue('quantitative scale' as any);
       });
       it('calls the scale for x dimension once', () => {
         component.setChartScalesFromRanges(true);
         expect(
           component.config.ordinal.getScaleFromRange
-        ).toHaveBeenCalledOnceWith([1, 2]);
+        ).toHaveBeenCalledTimes(1);
+        expect(component.config.ordinal.getScaleFromRange).toHaveBeenCalledWith(
+          [1, 2]
+        );
       });
       it('calls the scale for y dimension once', () => {
         component.setChartScalesFromRanges(false);
         expect(
           component.config.quantitative.getScaleFromRange
-        ).toHaveBeenCalledOnceWith([3, 4]);
+        ).toHaveBeenCalledTimes(1);
+        expect(
+          component.config.quantitative.getScaleFromRange
+        ).toHaveBeenCalledWith([3, 4]);
       });
       it('calls updateScales once with the correct value', () => {
         component.setChartScalesFromRanges(false);
-        expect(component.chart.updateScales).toHaveBeenCalledOnceWith({
+        expect(component.chart.updateScales).toHaveBeenCalledTimes(1);
+        expect(component.chart.updateScales).toHaveBeenCalledWith({
           x: 'ordinal scale',
           y: 'quantitative scale',
           useTransition: false,
@@ -151,19 +170,21 @@ describe('BarsComponent', () => {
 
   describe('drawMarks()', () => {
     beforeEach(() => {
-      spyOn(component, 'drawBars');
-      spyOn(component, 'drawLabels');
-      spyOn(component, 'updateBarElements');
-      spyOn(component, 'getTransitionDuration').and.returnValue(100);
+      vi.spyOn(component, 'drawBars').mockReturnValue(undefined);
+      vi.spyOn(component, 'drawLabels').mockReturnValue(undefined);
+      vi.spyOn(component, 'updateBarElements').mockReturnValue(undefined);
+      vi.spyOn(component, 'getTransitionDuration').mockReturnValue(100);
       component.config = horizontalConfig();
     });
     it('calls drawBars once with the correct parameter', () => {
       component.drawMarks();
-      expect(component.drawBars).toHaveBeenCalledOnceWith(100);
+      expect(component.drawBars).toHaveBeenCalledTimes(1);
+      expect(component.drawBars).toHaveBeenCalledWith(100);
     });
     it('calls drawBarLabels if config.labels is truthy', () => {
       component.drawMarks();
-      expect(component.drawLabels).toHaveBeenCalledOnceWith(100);
+      expect(component.drawLabels).toHaveBeenCalledTimes(1);
+      expect(component.drawLabels).toHaveBeenCalledWith(100);
     });
     it('does not call drawBarLabels if config.labels is falsy', () => {
       (component.config as any).labels = undefined;
@@ -193,18 +214,20 @@ describe('BarsComponent', () => {
   describe('getBarGroupTransform()', () => {
     let datum: BarDatum<string>;
     beforeEach(() => {
-      spyOn(component, 'getBarX').and.returnValue(1);
-      spyOn(component, 'getBarY').and.returnValue(10);
+      vi.spyOn(component, 'getBarX').mockReturnValue(1);
+      vi.spyOn(component, 'getBarY').mockReturnValue(10);
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(1);
     });
     it('calls getBarX once with the correct value', () => {
       component.getBarGroupTransform(datum);
-      expect(component.getBarX).toHaveBeenCalledOnceWith(datum);
+      expect(component.getBarX).toHaveBeenCalledTimes(1);
+      expect(component.getBarX).toHaveBeenCalledWith(datum);
     });
     it('calls getBarY once with the correct value', () => {
       component.getBarGroupTransform(datum);
-      expect(component.getBarY).toHaveBeenCalledOnceWith(datum);
+      expect(component.getBarY).toHaveBeenCalledTimes(1);
+      expect(component.getBarY).toHaveBeenCalledWith(datum);
     });
     it('returns the correct value', () => {
       expect(component.getBarGroupTransform(datum)).toEqual('translate(1,10)');
@@ -214,8 +237,8 @@ describe('BarsComponent', () => {
   describe('getBarFill', () => {
     let datum: BarDatum<string>;
     beforeEach(() => {
-      spyOn(component, 'getBarColor').and.returnValue('bar color');
-      spyOn(component, 'getBarPattern').and.returnValue('bar pattern');
+      vi.spyOn(component, 'getBarColor').mockReturnValue('bar color');
+      vi.spyOn(component, 'getBarPattern').mockReturnValue('bar pattern');
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(1);
     });
@@ -233,8 +256,8 @@ describe('BarsComponent', () => {
   describe('getBarX()', () => {
     let datum: BarDatum<string>;
     beforeEach(() => {
-      spyOn(component, 'getBarXOrdinal').and.returnValue('ordinal' as any);
-      spyOn(component, 'getBarXQuantitative').and.returnValue(
+      vi.spyOn(component, 'getBarXOrdinal').mockReturnValue('ordinal' as any);
+      vi.spyOn(component, 'getBarXQuantitative').mockReturnValue(
         'quantitative' as any
       );
     });
@@ -245,7 +268,8 @@ describe('BarsComponent', () => {
       });
       it('calls getBarXOrdinal once with the correct value', () => {
         component.getBarX(datum);
-        expect(component.getBarXOrdinal).toHaveBeenCalledOnceWith(datum);
+        expect(component.getBarXOrdinal).toHaveBeenCalledTimes(1);
+        expect(component.getBarXOrdinal).toHaveBeenCalledWith(datum);
       });
       it('does not call getBarXQuantitative', () => {
         component.getBarX(datum);
@@ -262,7 +286,8 @@ describe('BarsComponent', () => {
       });
       it('calls getBarXQuantitative once with the correct value', () => {
         component.getBarX(datum);
-        expect(component.getBarXQuantitative).toHaveBeenCalledOnceWith(datum);
+        expect(component.getBarXQuantitative).toHaveBeenCalledTimes(1);
+        expect(component.getBarXQuantitative).toHaveBeenCalledWith(datum);
       });
       it('does not call getBarXOrdinal', () => {
         component.getBarX(datum);
@@ -276,9 +301,9 @@ describe('BarsComponent', () => {
 
   describe('getBarXOrdinal()', () => {
     let datum: BarDatum<string>;
-    let xSpy: jasmine.Spy;
+    let xSpy: Mock;
     beforeEach(() => {
-      xSpy = jasmine.createSpy('x').and.returnValue(10);
+      xSpy = vi.fn().mockName('x').mockReturnValue(10);
       component.config = verticalConfig();
       datum = component.getBarDatumFromIndex(2);
       component.scales = {
@@ -287,7 +312,8 @@ describe('BarsComponent', () => {
     });
     it('calls xScale once with the correct value', () => {
       component.getBarXOrdinal(datum);
-      expect(component.scales.x).toHaveBeenCalledOnceWith(datum.ordinal);
+      expect(component.scales.x).toHaveBeenCalledTimes(1);
+      expect(component.scales.x).toHaveBeenCalledWith(datum.ordinal);
     });
     it('returns the correct value', () => {
       expect(component.getBarXOrdinal(datum)).toEqual(10);
@@ -296,18 +322,18 @@ describe('BarsComponent', () => {
 
   describe('getBarXQuantitative()', () => {
     let datum: BarDatum<string>;
-    let xSpy: jasmine.Spy;
+    let xSpy: Mock;
     beforeEach(() => {
-      xSpy = jasmine.createSpy('x').and.returnValue(10);
+      xSpy = vi.fn().mockName('x').mockReturnValue(10);
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(2);
       component.scales = {
         x: xSpy,
       } as any;
-      spyOn(component, 'getQuantitativeDomainFromScale').and.returnValue([
+      vi.spyOn(component, 'getQuantitativeDomainFromScale').mockReturnValue([
         2, 4,
       ]);
-      spyOn(component, 'getBarQuantitativeOrigin').and.returnValue(10);
+      vi.spyOn(component, 'getBarQuantitativeOrigin').mockReturnValue(10);
     });
     it('calls xScale once', () => {
       component.getBarXQuantitative(datum);
@@ -354,8 +380,8 @@ describe('BarsComponent', () => {
   describe('getBarY()', () => {
     let datum: BarDatum<string>;
     beforeEach(() => {
-      spyOn(component, 'getBarYOrdinal').and.returnValue('ordinal' as any);
-      spyOn(component, 'getBarYQuantitative').and.returnValue(
+      vi.spyOn(component, 'getBarYOrdinal').mockReturnValue('ordinal' as any);
+      vi.spyOn(component, 'getBarYQuantitative').mockReturnValue(
         'quantitative' as any
       );
     });
@@ -367,7 +393,8 @@ describe('BarsComponent', () => {
       it('calls getBarYOrdinal with datum if chart is horizontal', () => {
         component.config = horizontalConfig();
         component.getBarY(datum);
-        expect(component.getBarYOrdinal).toHaveBeenCalledOnceWith(datum);
+        expect(component.getBarYOrdinal).toHaveBeenCalledTimes(1);
+        expect(component.getBarYOrdinal).toHaveBeenCalledWith(datum);
       });
       it('returns the correct value', () => {
         expect(component.getBarY(datum)).toEqual('ordinal' as any);
@@ -380,7 +407,8 @@ describe('BarsComponent', () => {
       });
       it('calls getBarYQuantitative with datum if chart is vertical', () => {
         component.getBarY(datum);
-        expect(component.getBarYQuantitative).toHaveBeenCalledOnceWith(datum);
+        expect(component.getBarYQuantitative).toHaveBeenCalledTimes(1);
+        expect(component.getBarYQuantitative).toHaveBeenCalledWith(datum);
       });
       it('returns the correct value', () => {
         expect(component.getBarY(datum)).toEqual('quantitative' as any);
@@ -390,9 +418,9 @@ describe('BarsComponent', () => {
 
   describe('getBarYOrdinal()', () => {
     let datum: BarDatum<string>;
-    let ySpy: jasmine.Spy;
+    let ySpy: Mock;
     beforeEach(() => {
-      ySpy = jasmine.createSpy('y').and.returnValue(10);
+      ySpy = vi.fn().mockName('y').mockReturnValue(10);
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(2);
       component.scales = {
@@ -401,7 +429,8 @@ describe('BarsComponent', () => {
     });
     it('calls yScale once with the correct value', () => {
       component.getBarYOrdinal(datum);
-      expect(component.scales.y).toHaveBeenCalledOnceWith(datum.ordinal);
+      expect(component.scales.y).toHaveBeenCalledTimes(1);
+      expect(component.scales.y).toHaveBeenCalledWith(datum.ordinal);
     });
     it('returns the correct value', () => {
       expect(component.getBarYOrdinal(datum)).toEqual(10);
@@ -410,18 +439,18 @@ describe('BarsComponent', () => {
 
   describe('getBarYQuantitative()', () => {
     let datum: BarDatum<string>;
-    let ySpy: jasmine.Spy;
+    let ySpy: Mock;
     beforeEach(() => {
-      ySpy = jasmine.createSpy('y').and.returnValue(10);
+      ySpy = vi.fn().mockName('y').mockReturnValue(10);
       component.config = verticalConfig();
       datum = component.getBarDatumFromIndex(2);
       component.scales = {
         y: ySpy,
       } as any;
-      spyOn(component, 'getQuantitativeDomainFromScale').and.returnValue([
+      vi.spyOn(component, 'getQuantitativeDomainFromScale').mockReturnValue([
         2, 4,
       ]);
-      spyOn(component, 'getBarQuantitativeOrigin').and.returnValue(10);
+      vi.spyOn(component, 'getBarQuantitativeOrigin').mockReturnValue(10);
     });
     it('calls yScale once', () => {
       component.getBarYQuantitative(datum);
@@ -480,8 +509,8 @@ describe('BarsComponent', () => {
   describe('getBarWidth()', () => {
     let datum: BarDatum<string>;
     beforeEach(() => {
-      spyOn(component, 'getBarDimensionQuantitative').and.returnValue(10);
-      spyOn(component, 'getBarWidthOrdinal').and.returnValue(20);
+      vi.spyOn(component, 'getBarDimensionQuantitative').mockReturnValue(10);
+      vi.spyOn(component, 'getBarWidthOrdinal').mockReturnValue(20);
     });
     describe('bars are horizontal', () => {
       beforeEach(() => {
@@ -490,7 +519,8 @@ describe('BarsComponent', () => {
       });
       it('calls getBarDimensionQuantitative once with datum and x', () => {
         component.getBarWidth(datum);
-        expect(component.getBarDimensionQuantitative).toHaveBeenCalledOnceWith(
+        expect(component.getBarDimensionQuantitative).toHaveBeenCalledTimes(1);
+        expect(component.getBarDimensionQuantitative).toHaveBeenCalledWith(
           datum,
           'x'
         );
@@ -515,9 +545,9 @@ describe('BarsComponent', () => {
   });
 
   describe('getBarWidthOrdinal()', () => {
-    let bandwidthSpy: jasmine.Spy;
+    let bandwidthSpy: Mock;
     beforeEach(() => {
-      bandwidthSpy = jasmine.createSpy('bandwidth').and.returnValue(10);
+      bandwidthSpy = vi.fn().mockName('bandwidth').mockReturnValue(10);
       component.scales = {
         x: { bandwidth: bandwidthSpy },
       } as any;
@@ -534,8 +564,8 @@ describe('BarsComponent', () => {
   describe('getBarHeight', () => {
     let datum: BarDatum<string>;
     beforeEach(() => {
-      spyOn(component, 'getBarDimensionQuantitative').and.returnValue(10);
-      spyOn(component, 'getBarHeightOrdinal').and.returnValue(20);
+      vi.spyOn(component, 'getBarDimensionQuantitative').mockReturnValue(10);
+      vi.spyOn(component, 'getBarHeightOrdinal').mockReturnValue(20);
     });
     describe('bars are horizontal', () => {
       beforeEach(() => {
@@ -557,7 +587,8 @@ describe('BarsComponent', () => {
       });
       it('calls getBarDimensionQuantitative once with datum and x', () => {
         component.getBarHeight(datum);
-        expect(component.getBarDimensionQuantitative).toHaveBeenCalledOnceWith(
+        expect(component.getBarDimensionQuantitative).toHaveBeenCalledTimes(1);
+        expect(component.getBarDimensionQuantitative).toHaveBeenCalledWith(
           datum,
           'y'
         );
@@ -569,9 +600,9 @@ describe('BarsComponent', () => {
   });
 
   describe('getBarHeightOrdinal()', () => {
-    let bandwidthSpy: jasmine.Spy;
+    let bandwidthSpy: Mock;
     beforeEach(() => {
-      bandwidthSpy = jasmine.createSpy('bandwidth').and.returnValue(10);
+      bandwidthSpy = vi.fn().mockName('bandwidth').mockReturnValue(10);
       component.scales = {
         y: { bandwidth: bandwidthSpy },
       } as any;
@@ -587,14 +618,22 @@ describe('BarsComponent', () => {
 
   describe('getBarDimensionQuantitative()', () => {
     let datum: BarDatum<string>;
-    let xSpy: jasmine.Spy;
-    let ySpy: jasmine.Spy;
+    let xSpy: Mock;
+    let ySpy: Mock;
     beforeEach(() => {
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(2);
-      xSpy = jasmine.createSpy('x').and.returnValues(20, 50);
-      ySpy = jasmine.createSpy('y').and.returnValues(50, 100);
-      spyOn(component, 'getBarQuantitativeOrigin').and.returnValue(30);
+      xSpy = vi
+        .fn()
+        .mockName('x')
+        .mockReturnValueOnce(20)
+        .mockReturnValueOnce(50);
+      ySpy = vi
+        .fn()
+        .mockName('y')
+        .mockReturnValueOnce(50)
+        .mockReturnValueOnce(100);
+      vi.spyOn(component, 'getBarQuantitativeOrigin').mockReturnValue(30);
       component.scales = {
         x: xSpy,
         y: ySpy,
@@ -615,7 +654,7 @@ describe('BarsComponent', () => {
       });
       it('calls x scale with the quantitative value and the origin', () => {
         component.getBarDimensionQuantitative(datum, 'x');
-        expect(xSpy.calls.allArgs()).toEqual([[3], [30]]);
+        expect(vi.mocked(xSpy).mock.calls).toEqual([[3], [30]]);
       });
       it('returns the absolute value of the difference between the two scales calls', () => {
         expect(component.getBarDimensionQuantitative(datum, 'x')).toEqual(30);
@@ -628,7 +667,7 @@ describe('BarsComponent', () => {
       });
       it('calls y scale once with the quantitative value and once the origin', () => {
         component.getBarDimensionQuantitative(datum, 'y');
-        expect(ySpy.calls.allArgs()).toEqual([[3], [30]]);
+        expect(vi.mocked(ySpy).mock.calls).toEqual([[3], [30]]);
       });
       it('returns the absolute value of the difference between the two scales calls', () => {
         expect(component.getBarDimensionQuantitative(datum, 'y')).toEqual(50);
@@ -638,7 +677,7 @@ describe('BarsComponent', () => {
 
   describe('getBarQuantitativeOrigin()', () => {
     beforeEach(() => {
-      spyOn(component, 'getQuantitativeDomainFromScale').and.returnValue([
+      vi.spyOn(component, 'getQuantitativeDomainFromScale').mockReturnValue([
         2, 4,
       ]);
       component.config = horizontalConfig();
@@ -669,19 +708,21 @@ describe('BarsComponent', () => {
       shouldApply: (d) => d.fruit === 'avocado',
     };
     beforeEach(() => {
-      spyOn(component, 'getBarColor').and.returnValue('blue');
-      spyOn(FillUtilities, 'getFill').and.returnValue('return-pattern');
+      vi.spyOn(component, 'getBarColor').mockReturnValue('blue');
+      vi.spyOn(FillUtilities, 'getFill').mockReturnValue('return-pattern');
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(2);
       (component.config as any).customFills = [customFill];
     });
     it('calls getBarColor once with the datum', () => {
       component.getBarPattern(datum);
-      expect(component.getBarColor).toHaveBeenCalledOnceWith(datum);
+      expect(component.getBarColor).toHaveBeenCalledTimes(1);
+      expect(component.getBarColor).toHaveBeenCalledWith(datum);
     });
     it('calls getPatternFill once with the correct values', () => {
       component.getBarPattern(datum);
-      expect(FillUtilities.getFill).toHaveBeenCalledOnceWith(data[2], 'blue', [
+      expect(FillUtilities.getFill).toHaveBeenCalledTimes(1);
+      expect(FillUtilities.getFill).toHaveBeenCalledWith(data[2], 'blue', [
         customFill,
       ]);
     });
@@ -689,18 +730,19 @@ describe('BarsComponent', () => {
 
   describe('getBarColor()', () => {
     let datum: BarDatum<string>;
-    let colorSpy: jasmine.Spy;
+    let colorSpy: Mock;
     beforeEach(() => {
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(2);
-      colorSpy = jasmine.createSpy('color').and.returnValue('blue');
+      colorSpy = vi.fn().mockName('color').mockReturnValue('blue');
       component.scales = {
         color: colorSpy,
       } as any;
     });
     it('calls categorical scale once with the correct value', () => {
       component.getBarColor(datum);
-      expect(component.scales.color).toHaveBeenCalledOnceWith('banana');
+      expect(component.scales.color).toHaveBeenCalledTimes(1);
+      expect(component.scales.color).toHaveBeenCalledWith('banana');
     });
     it('returns the correct value', () => {
       expect(component.getBarColor(datum)).toEqual('blue');
@@ -712,10 +754,12 @@ describe('BarsComponent', () => {
     beforeEach(() => {
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(2);
-      spyOn(ValueUtilities, 'customFormat').and.returnValue(
+      vi.spyOn(ValueUtilities, 'customFormat').mockReturnValue(
         'custom formatted value'
       );
-      spyOn(ValueUtilities, 'd3Format').and.returnValue('d3 formatted value');
+      vi.spyOn(ValueUtilities, 'd3Format').mockReturnValue(
+        'd3 formatted value'
+      );
     });
     it('returns the correct value if value is not a number', () => {
       datum.quantitative = 'not a number' as any;
@@ -725,14 +769,16 @@ describe('BarsComponent', () => {
       (component.config.quantitative as any).formatFunction = (d) =>
         d.quantitative + '!';
       component.getLabelText(datum);
-      expect(ValueUtilities.customFormat).toHaveBeenCalledOnceWith(
+      expect(ValueUtilities.customFormat).toHaveBeenCalledTimes(1);
+      expect(ValueUtilities.customFormat).toHaveBeenCalledWith(
         data[2],
         component.config.quantitative.formatFunction
       );
     });
     it('calls formatValue once with the correct value if formatFunction does not exist', () => {
       component.getLabelText(datum);
-      expect(ValueUtilities.d3Format).toHaveBeenCalledOnceWith(
+      expect(ValueUtilities.d3Format).toHaveBeenCalledTimes(1);
+      expect(ValueUtilities.d3Format).toHaveBeenCalledWith(
         3,
         component.config.quantitative.formatSpecifier
       );
@@ -744,12 +790,14 @@ describe('BarsComponent', () => {
 
   describe('getLabelTextAnchor()', () => {
     let datum: BarDatum<string>;
-    let alignTextSpy: jasmine.Spy;
+    let alignTextSpy: Mock;
     const bbox = { width: 0, height: 0 } as DOMRect;
     beforeEach(() => {
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(2);
-      alignTextSpy = spyOn(component, 'alignTextInPositiveDirection');
+      alignTextSpy = vi
+        .spyOn(component, 'alignTextInPositiveDirection')
+        .mockReturnValue(undefined);
     });
     it('returns middle if bars are vertical', () => {
       component.config = verticalConfig();
@@ -761,14 +809,15 @@ describe('BarsComponent', () => {
       });
       it('calls alignTextInPositiveDirection once', () => {
         component.getLabelTextAnchor(datum, bbox);
-        expect(alignTextSpy).toHaveBeenCalledOnceWith(datum, bbox);
+        expect(alignTextSpy).toHaveBeenCalledTimes(1);
+        expect(alignTextSpy).toHaveBeenCalledWith(datum, bbox);
       });
       it('returns start if text should be aligned in positive direction', () => {
-        alignTextSpy.and.returnValue(true);
+        alignTextSpy.mockReturnValue(true);
         expect(component.getLabelTextAnchor(datum, bbox)).toEqual('start');
       });
       it('returns end if text should be aligned in negative direction', () => {
-        alignTextSpy.and.returnValue(false);
+        alignTextSpy.mockReturnValue(false);
         expect(component.getLabelTextAnchor(datum, bbox)).toEqual('end');
       });
     });
@@ -776,10 +825,12 @@ describe('BarsComponent', () => {
 
   describe('getLabelDominantBaseline()', () => {
     let datum: BarDatum<string>;
-    let alignTextSpy: jasmine.Spy;
+    let alignTextSpy: Mock;
     const bbox = { width: 0, height: 0 } as DOMRect;
     beforeEach(() => {
-      alignTextSpy = spyOn(component, 'alignTextInPositiveDirection');
+      alignTextSpy = vi
+        .spyOn(component, 'alignTextInPositiveDirection')
+        .mockReturnValue(undefined);
     });
     it('returns central if bars are horizontal', () => {
       component.config = horizontalConfig();
@@ -795,16 +846,17 @@ describe('BarsComponent', () => {
       });
       it('calls alignTextInPositiveDirection once', () => {
         component.getLabelDominantBaseline(datum, bbox);
-        expect(alignTextSpy).toHaveBeenCalledOnceWith(datum, bbox);
+        expect(alignTextSpy).toHaveBeenCalledTimes(1);
+        expect(alignTextSpy).toHaveBeenCalledWith(datum, bbox);
       });
       it('returns text-after-edge if text should be aligned in positive direction', () => {
-        alignTextSpy.and.returnValue(true);
+        alignTextSpy.mockReturnValue(true);
         expect(component.getLabelDominantBaseline(datum, bbox)).toEqual(
           'text-after-edge'
         );
       });
       it('returns text-before-edge if text should be aligned in negative direction', () => {
-        alignTextSpy.and.returnValue(false);
+        alignTextSpy.mockReturnValue(false);
         expect(component.getLabelDominantBaseline(datum, bbox)).toEqual(
           'text-before-edge'
         );
@@ -814,15 +866,19 @@ describe('BarsComponent', () => {
 
   describe('alignTextInPositiveDirection()', () => {
     let datum: BarDatum<string>;
-    let zeroOrNonNumericSpy: jasmine.Spy;
-    let fitsOutsideSpy: jasmine.Spy;
+    let zeroOrNonNumericSpy: Mock;
+    let fitsOutsideSpy: Mock;
     const bbox = { width: 0, height: 0 } as DOMRect;
     beforeEach(() => {
-      zeroOrNonNumericSpy = spyOn(
-        component,
-        'positionZeroOrNonNumericValueLabelInPositiveDirection'
-      );
-      fitsOutsideSpy = spyOn(component, 'labelFitsOutsideBar');
+      zeroOrNonNumericSpy = vi
+        .spyOn(
+          component,
+          'positionZeroOrNonNumericValueLabelInPositiveDirection'
+        )
+        .mockReturnValue(undefined);
+      fitsOutsideSpy = vi
+        .spyOn(component, 'labelFitsOutsideBar')
+        .mockReturnValue(undefined);
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(2);
     });
@@ -839,7 +895,7 @@ describe('BarsComponent', () => {
       });
       it('returns the return value from positionZeroOrNonNumericValueLabelInPositiveDirection if quant value is non-numeric', () => {
         datum.quantitative = 'not a number' as any;
-        zeroOrNonNumericSpy.and.returnValue(true);
+        zeroOrNonNumericSpy.mockReturnValue(true);
         component.alignTextInPositiveDirection(datum, bbox);
         expect(component.alignTextInPositiveDirection(datum, bbox)).toEqual(
           true
@@ -849,18 +905,19 @@ describe('BarsComponent', () => {
     describe('quantitative value is not zero or non-numeric', () => {
       it('calls barLabelFitsOutsideBar once', () => {
         component.alignTextInPositiveDirection(datum, bbox);
-        expect(fitsOutsideSpy).toHaveBeenCalledOnceWith(datum, bbox);
+        expect(fitsOutsideSpy).toHaveBeenCalledTimes(1);
+        expect(fitsOutsideSpy).toHaveBeenCalledWith(datum, bbox);
       });
       describe('barLabelFitsOutsideBar returns true', () => {
         it('returns true if value is higher than 0', () => {
-          fitsOutsideSpy.and.returnValue(true);
+          fitsOutsideSpy.mockReturnValue(true);
           expect(component.alignTextInPositiveDirection(datum, bbox)).toEqual(
             true
           );
         });
         it('returns false if value is lower than 0', () => {
           datum.quantitative = -1;
-          fitsOutsideSpy.and.returnValue(true);
+          fitsOutsideSpy.mockReturnValue(true);
           expect(component.alignTextInPositiveDirection(datum, bbox)).toEqual(
             false
           );
@@ -868,14 +925,14 @@ describe('BarsComponent', () => {
       });
       describe('barLabelFitsOutsideBar returns false', () => {
         it('returns false if value is higher than 0', () => {
-          fitsOutsideSpy.and.returnValue(false);
+          fitsOutsideSpy.mockReturnValue(false);
           expect(component.alignTextInPositiveDirection(datum, bbox)).toEqual(
             false
           );
         });
         it('returns true if value is lower than 0', () => {
           datum.quantitative = -1;
-          fitsOutsideSpy.and.returnValue(false);
+          fitsOutsideSpy.mockReturnValue(false);
           expect(component.alignTextInPositiveDirection(datum, bbox)).toEqual(
             true
           );
@@ -886,16 +943,17 @@ describe('BarsComponent', () => {
 
   describe('getLabelColor()', () => {
     let datum: BarDatum<string>;
-    let fitsOutsideSpy: jasmine.Spy;
-    let higherContrastSpy: jasmine.Spy;
+    let fitsOutsideSpy: Mock;
+    let higherContrastSpy: Mock;
     const bbox = { width: 0, height: 0 } as DOMRect;
     beforeEach(() => {
-      fitsOutsideSpy = spyOn(component, 'labelFitsOutsideBar');
-      spyOn(component, 'getBarColor').and.returnValue('blue');
-      higherContrastSpy = spyOn(
-        ColorUtilities,
-        'getHigherContrastColorForBackground'
-      );
+      fitsOutsideSpy = vi
+        .spyOn(component, 'labelFitsOutsideBar')
+        .mockReturnValue(undefined);
+      vi.spyOn(component, 'getBarColor').mockReturnValue('blue');
+      higherContrastSpy = vi
+        .spyOn(ColorUtilities, 'getHigherContrastColorForBackground')
+        .mockReturnValue(undefined);
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(2);
     });
@@ -917,31 +975,35 @@ describe('BarsComponent', () => {
         expect(fitsOutsideSpy).toHaveBeenCalledTimes(1);
       });
       it('returns the default color if barLabelFitsOutsideBar returns true', () => {
-        fitsOutsideSpy.and.returnValue(true);
+        fitsOutsideSpy.mockReturnValue(true);
         expect(component.getLabelColor(datum, bbox)).toEqual(
           component.config.labels.color.default
         );
       });
       describe('barLabelFitsOutsideBar returns false', () => {
         beforeEach(() => {
-          fitsOutsideSpy.and.returnValue(false);
+          fitsOutsideSpy.mockReturnValue(false);
         });
         it('calls getBarColor once with the datum', () => {
           component.getLabelColor(datum, bbox);
-          expect(component.getBarColor).toHaveBeenCalledOnceWith(datum);
+          expect(component.getBarColor).toHaveBeenCalledTimes(1);
+          expect(component.getBarColor).toHaveBeenCalledWith(datum);
         });
         it('calls getHigherContrastColorForBackground once with the correct values', () => {
           component.getLabelColor(datum, bbox);
           expect(
             ColorUtilities.getHigherContrastColorForBackground
-          ).toHaveBeenCalledOnceWith(
+          ).toHaveBeenCalledTimes(1);
+          expect(
+            ColorUtilities.getHigherContrastColorForBackground
+          ).toHaveBeenCalledWith(
             'blue',
             component.config.labels.color.default,
             component.config.labels.color.withinBarAlternative
           );
         });
         it('returns the result of getHigherContrastColorForBackground', () => {
-          higherContrastSpy.and.returnValue('higher contrast');
+          higherContrastSpy.mockReturnValue('higher contrast');
           expect(component.getLabelColor(datum, bbox)).toEqual(
             'higher contrast'
           );
@@ -952,13 +1014,13 @@ describe('BarsComponent', () => {
 
   describe('labelFitsOutsideBar()', () => {
     let datum: BarDatum<string>;
-    let xSpy: jasmine.Spy;
-    let ySpy: jasmine.Spy;
+    let xSpy: Mock;
+    let ySpy: Mock;
     const bbox = { width: 0, height: 0 } as DOMRect;
     beforeEach(() => {
-      xSpy = jasmine.createSpy('x').and.returnValue(10);
-      ySpy = jasmine.createSpy('y').and.returnValue(20);
-      spyOn(component, 'getBarToChartEdgeDistance').and.returnValue(10);
+      xSpy = vi.fn().mockName('x').mockReturnValue(10);
+      ySpy = vi.fn().mockName('y').mockReturnValue(20);
+      vi.spyOn(component, 'getBarToChartEdgeDistance').mockReturnValue(10);
       component.ranges = { x: [1, 2], y: [3, 4] };
       component.scales = {
         x: xSpy,
@@ -973,7 +1035,8 @@ describe('BarsComponent', () => {
       });
       it('calls getBarToChartEdgeDistance once with the correct values - quant value is positive', () => {
         component.labelFitsOutsideBar(datum, bbox);
-        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledOnceWith(
+        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledTimes(1);
+        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledWith(
           true,
           [1, 2],
           10
@@ -982,7 +1045,8 @@ describe('BarsComponent', () => {
       it('calls getBarToChartEdgeDistance once with the correct values - quant value is negative', () => {
         datum.quantitative = -1;
         component.labelFitsOutsideBar(datum, bbox);
-        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledOnceWith(
+        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledTimes(1);
+        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledWith(
           false,
           [1, 2],
           10
@@ -1004,7 +1068,8 @@ describe('BarsComponent', () => {
       });
       it('calls getBarToChartEdgeDistance once with the correct values - quant value is positive', () => {
         component.labelFitsOutsideBar(datum, bbox);
-        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledOnceWith(
+        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledTimes(1);
+        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledWith(
           true,
           [3, 4],
           20
@@ -1013,7 +1078,8 @@ describe('BarsComponent', () => {
       it('calls getBarToChartEdgeDistance once with the correct values - quant value is negative', () => {
         datum.quantitative = -1;
         component.labelFitsOutsideBar(datum, bbox);
-        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledOnceWith(
+        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledTimes(1);
+        expect(component.getBarToChartEdgeDistance).toHaveBeenCalledWith(
           false,
           [3, 4],
           20
@@ -1096,8 +1162,10 @@ describe('BarsComponent', () => {
     let datum: BarDatum<string>;
     const bbox = { width: 0, height: 0 } as DOMRect;
     beforeEach(() => {
-      spyOn(component, 'getBarWidthOrdinal').and.returnValue(10);
-      spyOn(component, 'getLabelQuantitativeAxisPosition').and.returnValue(50);
+      vi.spyOn(component, 'getBarWidthOrdinal').mockReturnValue(10);
+      vi.spyOn(component, 'getLabelQuantitativeAxisPosition').mockReturnValue(
+        50
+      );
     });
     describe('bars are horizontal', () => {
       beforeEach(() => {
@@ -1108,7 +1176,11 @@ describe('BarsComponent', () => {
         component.getLabelX(datum, bbox);
         expect(
           component.getLabelQuantitativeAxisPosition
-        ).toHaveBeenCalledOnceWith(datum, bbox);
+        ).toHaveBeenCalledTimes(1);
+        expect(component.getLabelQuantitativeAxisPosition).toHaveBeenCalledWith(
+          datum,
+          bbox
+        );
       });
       it('returns the correct value', () => {
         expect(component.getLabelX(datum, bbox)).toEqual(50);
@@ -1133,8 +1205,10 @@ describe('BarsComponent', () => {
     let datum: BarDatum<string>;
     const bbox = { width: 0, height: 0 } as DOMRect;
     beforeEach(() => {
-      spyOn(component, 'getBarHeightOrdinal').and.returnValue(10);
-      spyOn(component, 'getLabelQuantitativeAxisPosition').and.returnValue(50);
+      vi.spyOn(component, 'getBarHeightOrdinal').mockReturnValue(10);
+      vi.spyOn(component, 'getLabelQuantitativeAxisPosition').mockReturnValue(
+        50
+      );
     });
     describe('bars are horizontal', () => {
       beforeEach(() => {
@@ -1158,7 +1232,11 @@ describe('BarsComponent', () => {
         component.getLabelY(datum, bbox);
         expect(
           component.getLabelQuantitativeAxisPosition
-        ).toHaveBeenCalledOnceWith(datum, bbox);
+        ).toHaveBeenCalledTimes(1);
+        expect(component.getLabelQuantitativeAxisPosition).toHaveBeenCalledWith(
+          datum,
+          bbox
+        );
       });
       it('returns the correct value', () => {
         expect(component.getLabelY(datum, bbox)).toEqual(50);
@@ -1168,28 +1246,32 @@ describe('BarsComponent', () => {
 
   describe('getLabelQuantitativeAxisPosition()', () => {
     let datum: BarDatum<string>;
-    let isZeroOrNonNumericSpy: jasmine.Spy;
+    let isZeroOrNonNumericSpy: Mock;
     const bbox = { width: 0, height: 0 } as DOMRect;
     beforeEach(() => {
-      spyOn(
+      vi.spyOn(
         component,
         'getLabelPositionForZeroOrNonnumericValue'
-      ).and.returnValue(10);
-      spyOn(component, 'getLabelPositionForNumericValue').and.returnValue(20);
-      isZeroOrNonNumericSpy = spyOn(component, 'isZeroOrNonNumeric');
+      ).mockReturnValue(10);
+      vi.spyOn(component, 'getLabelPositionForNumericValue').mockReturnValue(
+        20
+      );
+      isZeroOrNonNumericSpy = vi
+        .spyOn(component, 'isZeroOrNonNumeric')
+        .mockReturnValue(undefined);
       component.config = horizontalConfig();
       datum = component.getBarDatumFromIndex(2);
     });
     describe('quantitative value is zero or non-numeric', () => {
       beforeEach(() => {
-        isZeroOrNonNumericSpy.and.returnValue(true);
+        isZeroOrNonNumericSpy.mockReturnValue(true);
       });
       it('calls isZeroOrNonNumeric once', () => {
         component.getLabelQuantitativeAxisPosition(datum, bbox);
         expect(component.isZeroOrNonNumeric).toHaveBeenCalledTimes(1);
       });
       it('calls getLabelPositionForZeroOrNonnumericValue once if value is zero', () => {
-        isZeroOrNonNumericSpy.and.returnValue(true);
+        isZeroOrNonNumericSpy.mockReturnValue(true);
         component.getLabelQuantitativeAxisPosition(datum, bbox);
         expect(
           component.getLabelPositionForZeroOrNonnumericValue
@@ -1203,13 +1285,17 @@ describe('BarsComponent', () => {
     });
     describe('quantitative value is numeric and not zero', () => {
       beforeEach(() => {
-        isZeroOrNonNumericSpy.and.returnValue(false);
+        isZeroOrNonNumericSpy.mockReturnValue(false);
       });
       it('calls getLabelPositionForNumericValue once', () => {
         component.getLabelQuantitativeAxisPosition(datum, bbox);
-        expect(
-          component.getLabelPositionForNumericValue
-        ).toHaveBeenCalledOnceWith(datum, bbox);
+        expect(component.getLabelPositionForNumericValue).toHaveBeenCalledTimes(
+          1
+        );
+        expect(component.getLabelPositionForNumericValue).toHaveBeenCalledWith(
+          datum,
+          bbox
+        );
       });
       it('returns the value from getLabelPositionForNumericValue', () => {
         expect(component.getLabelQuantitativeAxisPosition(datum, bbox)).toEqual(
@@ -1220,12 +1306,14 @@ describe('BarsComponent', () => {
   });
 
   describe('getLabelPositionForZeroOrNonnumericValue()', () => {
-    let positionSpy: jasmine.Spy;
+    let positionSpy: Mock;
     beforeEach(() => {
-      positionSpy = spyOn(
-        component,
-        'positionZeroOrNonNumericValueLabelInPositiveDirection'
-      );
+      positionSpy = vi
+        .spyOn(
+          component,
+          'positionZeroOrNonNumericValueLabelInPositiveDirection'
+        )
+        .mockReturnValue(undefined);
     });
     describe('bars are horizontal', () => {
       beforeEach(() => {
@@ -1237,13 +1325,13 @@ describe('BarsComponent', () => {
         expect(positionSpy).toHaveBeenCalledTimes(1);
       });
       it('returns config.labels.offset if positionInPositiveDirection is true', () => {
-        positionSpy.and.returnValue(true);
+        positionSpy.mockReturnValue(true);
         expect(component.getLabelPositionForZeroOrNonnumericValue()).toEqual(
           20
         );
       });
       it('returns -config.labels.offset if positionInPositiveDirection is false', () => {
-        positionSpy.and.returnValue(false);
+        positionSpy.mockReturnValue(false);
         expect(component.getLabelPositionForZeroOrNonnumericValue()).toEqual(
           -20
         );
@@ -1259,13 +1347,13 @@ describe('BarsComponent', () => {
         expect(positionSpy).toHaveBeenCalledTimes(1);
       });
       it('returns config.labels.offset if positionInPositiveDirection is false', () => {
-        positionSpy.and.returnValue(false);
+        positionSpy.mockReturnValue(false);
         expect(component.getLabelPositionForZeroOrNonnumericValue()).toEqual(
           20
         );
       });
       it('returns -config.labels.offset if positionInPositiveDirection is true', () => {
-        positionSpy.and.returnValue(true);
+        positionSpy.mockReturnValue(true);
         expect(component.getLabelPositionForZeroOrNonnumericValue()).toEqual(
           -20
         );
@@ -1275,11 +1363,13 @@ describe('BarsComponent', () => {
 
   describe('getLabelPositionForNumericValue()', () => {
     let datum: BarDatum<string>;
-    let fitsOutsideSpy: jasmine.Spy;
+    let fitsOutsideSpy: Mock;
     const bbox = { width: 0, height: 0 } as DOMRect;
     beforeEach(() => {
-      spyOn(component, 'getLabelOrigin').and.returnValue(50);
-      fitsOutsideSpy = spyOn(component, 'labelFitsOutsideBar');
+      vi.spyOn(component, 'getLabelOrigin').mockReturnValue(50);
+      fitsOutsideSpy = vi
+        .spyOn(component, 'labelFitsOutsideBar')
+        .mockReturnValue(undefined);
     });
     describe('bars are horizontal', () => {
       beforeEach(() => {
@@ -1290,19 +1380,17 @@ describe('BarsComponent', () => {
       describe('quantitative value is positive', () => {
         it('calls barLabelFitsOutsideBar once', () => {
           component.getLabelPositionForNumericValue(datum, bbox);
-          expect(component.getLabelOrigin).toHaveBeenCalledOnceWith(
-            datum,
-            true
-          );
+          expect(component.getLabelOrigin).toHaveBeenCalledTimes(1);
+          expect(component.getLabelOrigin).toHaveBeenCalledWith(datum, true);
         });
         it('returns the origin plus the offset if the label fits outside the bar', () => {
-          fitsOutsideSpy.and.returnValue(true);
+          fitsOutsideSpy.mockReturnValue(true);
           expect(
             component.getLabelPositionForNumericValue(datum, bbox)
           ).toEqual(70);
         });
         it('returns the origin minus the offset if the label fits inside the bar', () => {
-          fitsOutsideSpy.and.returnValue(false);
+          fitsOutsideSpy.mockReturnValue(false);
           expect(
             component.getLabelPositionForNumericValue(datum, bbox)
           ).toEqual(30);
@@ -1314,19 +1402,17 @@ describe('BarsComponent', () => {
         });
         it('calls barLabelFitsOutsideBar once', () => {
           component.getLabelPositionForNumericValue(datum, bbox);
-          expect(component.getLabelOrigin).toHaveBeenCalledOnceWith(
-            datum,
-            false
-          );
+          expect(component.getLabelOrigin).toHaveBeenCalledTimes(1);
+          expect(component.getLabelOrigin).toHaveBeenCalledWith(datum, false);
         });
         it('returns the origin minus the offset if the label fits outside the bar', () => {
-          fitsOutsideSpy.and.returnValue(true);
+          fitsOutsideSpy.mockReturnValue(true);
           expect(
             component.getLabelPositionForNumericValue(datum, bbox)
           ).toEqual(30);
         });
         it('returns the origin plus the offset if the label fits inside the bar', () => {
-          fitsOutsideSpy.and.returnValue(false);
+          fitsOutsideSpy.mockReturnValue(false);
           expect(
             component.getLabelPositionForNumericValue(datum, bbox)
           ).toEqual(70);
@@ -1341,13 +1427,13 @@ describe('BarsComponent', () => {
       });
       describe('quantitative value is positive', () => {
         it('returns the origin minus the offset if the label fits outside the bar', () => {
-          fitsOutsideSpy.and.returnValue(true);
+          fitsOutsideSpy.mockReturnValue(true);
           expect(
             component.getLabelPositionForNumericValue(datum, bbox)
           ).toEqual(30);
         });
         it('returns the origin plus the offset if the label fits inside the bar', () => {
-          fitsOutsideSpy.and.returnValue(false);
+          fitsOutsideSpy.mockReturnValue(false);
           expect(
             component.getLabelPositionForNumericValue(datum, bbox)
           ).toEqual(70);
@@ -1358,13 +1444,13 @@ describe('BarsComponent', () => {
           datum.quantitative = -1;
         });
         it('returns the origin plus the offset if the label fits outside the bar', () => {
-          fitsOutsideSpy.and.returnValue(true);
+          fitsOutsideSpy.mockReturnValue(true);
           expect(
             component.getLabelPositionForNumericValue(datum, bbox)
           ).toEqual(70);
         });
         it('returns the origin minus the offset if the label fits inside the bar', () => {
-          fitsOutsideSpy.and.returnValue(false);
+          fitsOutsideSpy.mockReturnValue(false);
           expect(
             component.getLabelPositionForNumericValue(datum, bbox)
           ).toEqual(30);
@@ -1376,7 +1462,7 @@ describe('BarsComponent', () => {
   describe('getLabelOrigin', () => {
     let datum: BarDatum<string>;
     beforeEach(() => {
-      spyOn(component, 'getBarDimensionQuantitative').and.returnValue(10);
+      vi.spyOn(component, 'getBarDimensionQuantitative').mockReturnValue(10);
     });
     describe('if bars are horizontal', () => {
       beforeEach(() => {
@@ -1386,7 +1472,8 @@ describe('BarsComponent', () => {
       });
       it('calls getBarDimensionQuantitative once with datum and x if value is positive', () => {
         component.getLabelOrigin(datum, true);
-        expect(component.getBarDimensionQuantitative).toHaveBeenCalledOnceWith(
+        expect(component.getBarDimensionQuantitative).toHaveBeenCalledTimes(1);
+        expect(component.getBarDimensionQuantitative).toHaveBeenCalledWith(
           datum,
           'x'
         );
@@ -1406,7 +1493,8 @@ describe('BarsComponent', () => {
       });
       it('calls getBarDimensionQuantitative once with datum and y if value is negative', () => {
         component.getLabelOrigin(datum, false);
-        expect(component.getBarDimensionQuantitative).toHaveBeenCalledOnceWith(
+        expect(component.getBarDimensionQuantitative).toHaveBeenCalledTimes(1);
+        expect(component.getBarDimensionQuantitative).toHaveBeenCalledWith(
           datum,
           'y'
         );
@@ -1421,9 +1509,11 @@ describe('BarsComponent', () => {
   });
 
   describe('positionZeroOrNonNumericValueLabelInPositiveDirection', () => {
-    let quantDomainSpy: jasmine.Spy;
+    let quantDomainSpy: Mock;
     beforeEach(() => {
-      quantDomainSpy = spyOn(component, 'getQuantitativeDomainFromScale');
+      quantDomainSpy = vi
+        .spyOn(component, 'getQuantitativeDomainFromScale')
+        .mockReturnValue(undefined);
       component.config = horizontalConfig();
     });
     it('returns true if some values are positive', () => {
@@ -1440,7 +1530,7 @@ describe('BarsComponent', () => {
           null,
           'hello',
         ] as any;
-        quantDomainSpy.and.returnValue([-10, 10]);
+        quantDomainSpy.mockReturnValue([-10, 10]);
         expect(
           component.positionZeroOrNonNumericValueLabelInPositiveDirection()
         ).toEqual(true);
@@ -1453,14 +1543,14 @@ describe('BarsComponent', () => {
           null,
           'hello',
         ] as any;
-        quantDomainSpy.and.returnValue([-10, -2]);
+        quantDomainSpy.mockReturnValue([-10, -2]);
         expect(
           component.positionZeroOrNonNumericValueLabelInPositiveDirection()
         ).toEqual(false);
       });
       it('returns false if the domain max is > 0 and values are not all zero or non-numeric', () => {
         component.config.quantitative.values = [-1, -2, -10, -8];
-        quantDomainSpy.and.returnValue([-10, 2]);
+        quantDomainSpy.mockReturnValue([-10, 2]);
         expect(
           component.positionZeroOrNonNumericValueLabelInPositiveDirection()
         ).toEqual(false);

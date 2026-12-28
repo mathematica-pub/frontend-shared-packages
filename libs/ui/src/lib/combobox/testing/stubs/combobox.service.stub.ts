@@ -2,7 +2,7 @@ import { AutoComplete } from '../../combobox.service';
 
 export class ComboboxServiceStub {
   autoComplete: AutoComplete;
-  setVisualFocus = jasmine.createSpy('setVisualFocus');
-  setLabel = jasmine.createSpy('setLabel');
-  setScrollWhenOpened = jasmine.createSpy('setScrollWhenOpened');
+  setVisualFocus = vi.fn().mockName('setVisualFocus');
+  setLabel = vi.fn().mockName('setLabel');
+  setScrollWhenOpened = vi.fn().mockName('setScrollWhenOpened');
 }

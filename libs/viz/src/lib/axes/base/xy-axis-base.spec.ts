@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -11,7 +12,7 @@ describe('the XyAxis abstract class', () => {
   let abstractClass: XyAxisStub<number, Ticks<number>>;
   const mockElementRef = {
     nativeElement: {
-      querySelector: jasmine.createSpy('querySelector'),
+      querySelector: vi.fn().mockName('querySelector'),
       style: {},
     },
   };
@@ -29,7 +30,7 @@ describe('the XyAxis abstract class', () => {
 
   describe('initFromConfig', () => {
     beforeEach(() => {
-      spyOn(abstractClass, 'drawMarks');
+      vi.spyOn(abstractClass, 'drawMarks').mockReturnValue(undefined);
     });
     it('calls drawMarks once', () => {
       abstractClass.initFromConfig();
@@ -38,17 +39,18 @@ describe('the XyAxis abstract class', () => {
   });
 
   describe('setAxisFromScaleAndConfig', () => {
-    let tickSizeOuterSpy: jasmine.Spy;
+    let tickSizeOuterSpy: Mock;
     beforeEach(() => {
-      tickSizeOuterSpy = jasmine
-        .createSpy('tickSizeOuter')
-        .and.returnValue('tick size' as any);
+      tickSizeOuterSpy = vi
+        .fn()
+        .mockName('tickSizeOuter')
+        .mockReturnValue('tick size' as any);
       abstractClass.axisFunction = () => {
         return {
           tickSizeOuter: tickSizeOuterSpy,
         };
       };
-      spyOn(abstractClass, 'setTicks');
+      vi.spyOn(abstractClass, 'setTicks').mockReturnValue(undefined);
       abstractClass.scale = 'class scale' as any;
     });
     it('calls tickSizeOuter once with the correct value if tickSizeOuter is defined', () => {
@@ -56,10 +58,11 @@ describe('the XyAxis abstract class', () => {
         .ticks((t) => t.sizeOuter(3))
         .getConfig();
       abstractClass.setAxisFromScaleAndConfig();
-      expect(tickSizeOuterSpy).toHaveBeenCalledOnceWith(3);
+      expect(tickSizeOuterSpy).toHaveBeenCalledTimes(1);
+      expect(tickSizeOuterSpy).toHaveBeenCalledWith(3);
     });
     it('does not call tickSizeOuter if tickSizeOuter is undefined', () => {
-      tickSizeOuterSpy.calls.reset();
+      tickSizeOuterSpy.mockClear();
       abstractClass.config =
         new VicXQuantitativeAxisConfigBuilder().getConfig();
       abstractClass.setAxisFromScaleAndConfig();
@@ -70,7 +73,8 @@ describe('the XyAxis abstract class', () => {
         .ticks((t) => t.format('.1f'))
         .getConfig();
       abstractClass.setAxisFromScaleAndConfig();
-      expect(abstractClass.setTicks).toHaveBeenCalledOnceWith('.1f');
+      expect(abstractClass.setTicks).toHaveBeenCalledTimes(1);
+      expect(abstractClass.setTicks).toHaveBeenCalledWith('.1f');
     });
     it('does not call setTicks if tickFormat is falsy', () => {
       abstractClass.config = new VicXOrdinalAxisConfigBuilder().getConfig();
@@ -81,11 +85,13 @@ describe('the XyAxis abstract class', () => {
 
   describe('drawMarks', () => {
     beforeEach(() => {
-      spyOn(abstractClass, 'setAxisFunction');
-      spyOn(abstractClass, 'setTranslate');
-      spyOn(abstractClass, 'setScale');
-      spyOn(abstractClass, 'setAxisFromScaleAndConfig');
-      spyOn(abstractClass, 'drawAxis');
+      vi.spyOn(abstractClass, 'setAxisFunction').mockReturnValue(undefined);
+      vi.spyOn(abstractClass, 'setTranslate').mockReturnValue(undefined);
+      vi.spyOn(abstractClass, 'setScale').mockReturnValue(undefined);
+      vi.spyOn(abstractClass, 'setAxisFromScaleAndConfig').mockReturnValue(
+        undefined
+      );
+      vi.spyOn(abstractClass, 'drawAxis').mockReturnValue(undefined);
       abstractClass.config = {
         grid: true,
       } as any;

@@ -23,7 +23,10 @@ describe('MapAuxMarksBase abstract class', () => {
 
   describe('ngOnInit()', () => {
     beforeEach(() => {
-      spyOn(abstractClass, 'subscribeToAttributeDataProperties');
+      vi.spyOn(
+        abstractClass,
+        'subscribeToAttributeDataProperties'
+      ).mockReturnValue(undefined);
     });
     it('calls subscribeToAttributeDataProperties once', () => {
       abstractClass.ngOnInit();
@@ -44,7 +47,7 @@ describe('MapAuxMarksBase abstract class', () => {
       abstractClass.chart.attributeProperties$ = (
         abstractClass.chart as any
       ).attributeProperties.asObservable();
-      spyOn(abstractClass, 'drawMarks');
+      vi.spyOn(abstractClass, 'drawMarks').mockReturnValue(undefined);
     });
     it('sets attributeDataConfig', () => {
       abstractClass.subscribeToAttributeDataProperties();

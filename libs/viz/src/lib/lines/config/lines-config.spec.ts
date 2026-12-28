@@ -2,7 +2,11 @@
 import { VicLinesConfigBuilder } from './lines-builder';
 import { LinesConfig } from './lines-config';
 
-type Datum = { date: Date; value: number; category: string };
+type Datum = {
+  date: Date;
+  value: number;
+  category: string;
+};
 const data = [
   { date: new Date('2020-01-01'), value: 1, category: 'a' },
   { date: new Date('2020-01-02'), value: 2, category: 'a' },
@@ -28,10 +32,20 @@ describe('LinesConfig', () => {
 
   describe('initPropertiesFromData()', () => {
     beforeEach(() => {
-      spyOn(LinesConfig.prototype as any, 'setDimensionPropertiesFromData');
-      spyOn(LinesConfig.prototype as any, 'setValueIndices');
-      spyOn(LinesConfig.prototype as any, 'setLinesD3Data');
-      spyOn(LinesConfig.prototype as any, 'setLinesKeyFunction');
+      vi.spyOn(
+        LinesConfig.prototype as any,
+        'setDimensionPropertiesFromData'
+      ).mockReturnValue(undefined);
+      vi.spyOn(LinesConfig.prototype as any, 'setValueIndices').mockReturnValue(
+        undefined
+      );
+      vi.spyOn(LinesConfig.prototype as any, 'setLinesD3Data').mockReturnValue(
+        undefined
+      );
+      vi.spyOn(
+        LinesConfig.prototype as any,
+        'setLinesKeyFunction'
+      ).mockReturnValue(undefined);
       config = createConfig();
     });
     it('calls setDimensionPropertiesFromData once', () => {
