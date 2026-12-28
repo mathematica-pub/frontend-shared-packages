@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import saveAs from 'file-saver';
 import { cloneDeep } from 'lodash-es';
-import unparse from 'papaparse';
+import Papa from 'papaparse';
 import { VicDataExportConfig } from './data-export-config';
 
 @Injectable({ providedIn: 'root' })
@@ -73,7 +73,7 @@ export class VicDataExport {
           csv += `${key},${data[key]}`;
         }
       } else {
-        csv = unparse(csvData);
+        csv = Papa.unparse(csvData);
       }
 
       for (let i = 0; i < dataConfig.marginBottom; i++) {
