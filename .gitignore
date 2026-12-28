@@ -11,6 +11,7 @@
 **/node_modules
 npm-debug.log
 yarn-error.log
+/.github/skills/speckit-*/
 
 # My Work Data
 /apps/my-work/src/assets/content/data
@@ -31,6 +32,9 @@ test-results.xml
 screenshots/
 videos/
 downloads/
+
+# Local browser performance captures
+/specs/**/traces/**/*.json.gz
 
 # Visual Studio Code
 .vscode/*

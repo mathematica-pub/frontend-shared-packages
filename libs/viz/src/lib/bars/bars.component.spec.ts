@@ -1,7 +1,8 @@
-import type { Mock } from 'vitest';
+import type { Mock, MockInstance } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { select } from 'd3';
 import { XyChartComponent } from '../charts/xy-chart/xy-chart.component';
 import { ColorUtilities } from '../core/utilities/colors';
 import { FillUtilities } from '../core/utilities/fill-utilities';
@@ -194,6 +195,98 @@ describe('BarsComponent', () => {
     it('calls updateBarElements', () => {
       component.drawMarks();
       expect(component.updateBarElements).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('drawLabels() measurement reuse', () => {
+    let getBBoxSpy: MockInstance<SVGTextElement['getBBox']>;
+    let labelText: string[];
+    let textPrototype: SVGTextElement;
+    let originalGetBBoxDescriptor: PropertyDescriptor | undefined;
+
+    beforeEach(() => {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      const marks = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+      svg.appendChild(marks);
+      component.chart = { svgRef: { nativeElement: svg } } as any;
+      component.config = horizontalConfig();
+      component.barGroups = select(marks)
+        .selectAll<SVGGElement, number>('g')
+        .data([0, 1])
+        .join('g') as any;
+      labelText = ['1.0', '2.0'];
+      vi.spyOn(component, 'getLabelText').mockImplementation(
+        (datum) => labelText[datum.index]
+      );
+      vi.spyOn(component, 'getLabelColor').mockReturnValue('black');
+      vi.spyOn(component, 'getLabelTextAnchor').mockReturnValue('start');
+      vi.spyOn(component, 'getLabelDominantBaseline').mockReturnValue(
+        'central'
+      );
+      vi.spyOn(component, 'getLabelX').mockReturnValue(10);
+      vi.spyOn(component, 'getLabelY').mockReturnValue(20);
+      textPrototype = Object.getPrototypeOf(
+        document.createElementNS('http://www.w3.org/2000/svg', 'text')
+      ) as SVGTextElement;
+      originalGetBBoxDescriptor = Object.getOwnPropertyDescriptor(
+        textPrototype,
+        'getBBox'
+      );
+      Object.defineProperty(textPrototype, 'getBBox', {
+        configurable: true,
+        value: () => ({ width: 12, height: 8 }),
+      });
+      getBBoxSpy = vi.spyOn(textPrototype, 'getBBox').mockReturnValue({
+        width: 12,
+        height: 8,
+      } as DOMRect);
+    });
+
+    afterEach(() => {
+      if (originalGetBBoxDescriptor) {
+        Object.defineProperty(
+          textPrototype,
+          'getBBox',
+          originalGetBBoxDescriptor
+        );
+      } else {
+        Reflect.deleteProperty(textPrototype, 'getBBox');
+      }
+    });
+
+    it('measures each visible label on its cold render', () => {
+      component.drawLabels(0);
+
+      expect(getBBoxSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('reuses measurements when rendered text is unchanged', () => {
+      component.drawLabels(0);
+      component.drawLabels(0);
+
+      expect(getBBoxSpy).toHaveBeenCalledTimes(2);
+    });
+
+    it('remeasures only the label whose rendered string changes', () => {
+      component.drawLabels(0);
+      labelText[0] = '1.2';
+      component.drawLabels(0);
+
+      expect(getBBoxSpy).toHaveBeenCalledTimes(3);
+    });
+
+    it('owns valid measurement records weakly by label element', () => {
+      component.drawLabels(0);
+
+      const cache = (component as any).labelMeasurements;
+      const label = component.barGroups.select('text').node();
+      const measurement = cache.get(label);
+      expect(cache).toEqual(expect.any(WeakMap));
+      expect(measurement.renderedText).toEqual(expect.any(String));
+      expect(Number.isInteger(measurement.fontGeneration)).toBe(true);
+      expect(measurement.fontGeneration).toBeGreaterThanOrEqual(0);
+      expect(measurement.width).toBeGreaterThanOrEqual(0);
+      expect(measurement.height).toBeGreaterThanOrEqual(0);
     });
   });
 

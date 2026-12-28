@@ -12,6 +12,13 @@ This project has the following requirements for the developer's/virtual machine:
 To install necessary dependencies and automatic commit linting for development, run
 `npm run setup-repo`.
 
+## Installing Spec Kit skills
+
+Copilot Spec Kit skills are installed locally and are not version controlled. Install
+[uv](https://docs.astral.sh/uv/) and run `npm run setup:speckit` from the repository root to install
+the pinned Spec Kit version and restore the skills. If you have locally modified managed files,
+Spec Kit will report them rather than overwriting them.
+
 ## Beta-releases
 
 Frontend shared packages support beta-releases so that we can test library code on real projects
