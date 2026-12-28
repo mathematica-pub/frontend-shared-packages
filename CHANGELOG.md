@@ -1,3 +1,13 @@
+## 2.4.1 (2026-12-28)
+
+### 🩹 Fixes
+
+- **viz:** use Papa Parse unparse API ([#802](https://github.com/mathematica-pub/frontend-shared-packages/issues/802))
+
+### ❤️ Thank You
+
+- cemcshane @cemcshane
+
 ## 2.4.0 (2026-09-30)
 
 ### 🚀 Features
