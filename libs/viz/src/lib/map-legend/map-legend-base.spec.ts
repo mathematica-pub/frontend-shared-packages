@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ValueUtilities } from '../core/utilities/values';
 import { CategoricalBinsAttributeDataDimension } from '../geographies/config/layers/attribute-data-layer/dimensions/categorical-bins/categorical-bins';
@@ -15,8 +16,8 @@ describe('the MapLegendContent abstract class', () => {
 
   describe('ngOnChanges', () => {
     beforeEach(() => {
-      spyOn(directive, 'setValues');
-      spyOn(directive, 'setColors');
+      vi.spyOn(directive, 'setValues').mockReturnValue(undefined);
+      vi.spyOn(directive, 'setColors').mockReturnValue(undefined);
     });
     it('calls setValues once', () => {
       directive.ngOnChanges();
@@ -30,8 +31,8 @@ describe('the MapLegendContent abstract class', () => {
 
   describe('setValues', () => {
     beforeEach(() => {
-      spyOn(directive, 'setCategoricalValues');
-      spyOn(directive, 'setQuantitativeValues');
+      vi.spyOn(directive, 'setCategoricalValues').mockReturnValue(undefined);
+      vi.spyOn(directive, 'setQuantitativeValues').mockReturnValue(undefined);
     });
     it('calls setCategoricalValues once if binType is categorical', () => {
       directive.config = new CategoricalBinsBuilder<string>()
@@ -50,11 +51,13 @@ describe('the MapLegendContent abstract class', () => {
   });
 
   describe('setQuantitativeValues', () => {
-    let formatSpy: jasmine.Spy;
+    let formatSpy: Mock;
     beforeEach(() => {
-      spyOn(directive, 'getValuesFromScale').and.returnValue([0.01, 0.02]);
-      spyOn(directive, 'setQuantitativeValueSpaces');
-      formatSpy = spyOn(ValueUtilities, 'd3Format').and.callThrough();
+      vi.spyOn(directive, 'getValuesFromScale').mockReturnValue([0.01, 0.02]);
+      vi.spyOn(directive, 'setQuantitativeValueSpaces').mockReturnValue(
+        undefined
+      );
+      formatSpy = vi.spyOn(ValueUtilities, 'd3Format');
       directive.orientation = 'horizontal';
       directive.config = new EqualValueRangesBinsBuilder<number>()
         .valueAccessor((d) => d)
@@ -74,7 +77,7 @@ describe('the MapLegendContent abstract class', () => {
     });
     it('calls d3Format once with the correct values if orientation is horizontal', () => {
       directive.setQuantitativeValues();
-      expect(formatSpy.calls.allArgs()).toEqual([
+      expect(vi.mocked(formatSpy).mock.calls).toEqual([
         [0.01, '.0%'],
         [0.02, '.0%'],
       ]);
@@ -82,7 +85,7 @@ describe('the MapLegendContent abstract class', () => {
     it('calls d3Format once with the correct values if orientation is vertical', () => {
       directive.orientation = 'vertical';
       directive.setQuantitativeValues();
-      expect(formatSpy.calls.allArgs()).toEqual([
+      expect(vi.mocked(formatSpy).mock.calls).toEqual([
         [0.02, '.0%'],
         [0.01, '.0%'],
       ]);
@@ -100,8 +103,13 @@ describe('the MapLegendContent abstract class', () => {
 
   describe('setCategoricalValues', () => {
     beforeEach(() => {
-      spyOn(directive, 'getValuesFromScale').and.returnValue(['a', 'b'] as any);
-      spyOn(directive, 'setCategoricalValueSpaces');
+      vi.spyOn(directive, 'getValuesFromScale').mockReturnValue([
+        'a',
+        'b',
+      ] as any);
+      vi.spyOn(directive, 'setCategoricalValueSpaces').mockReturnValue(
+        undefined
+      );
       directive.orientation = 'horizontal';
     });
     it('calls getValuesFromScale once', () => {
@@ -146,7 +154,7 @@ describe('the MapLegendContent abstract class', () => {
 
   describe('setQuantitativeValueSpaces', () => {
     beforeEach(() => {
-      spyOn(directive, 'getLeftOffset').and.returnValue(10);
+      vi.spyOn(directive, 'getLeftOffset').mockReturnValue(10);
       directive.setQuantitativeValueSpaces(['101', '2002']);
     });
     it('sets startValueSpace to the correct value', () => {
@@ -162,7 +170,8 @@ describe('the MapLegendContent abstract class', () => {
     });
 
     it('calls leftOffset with the correct value', () => {
-      expect(directive.getLeftOffset).toHaveBeenCalledOnceWith(['101', '2002']);
+      expect(directive.getLeftOffset).toHaveBeenCalledTimes(1);
+      expect(directive.getLeftOffset).toHaveBeenCalledWith(['101', '2002']);
     });
 
     it('sets leftOffset to the correct value', () => {

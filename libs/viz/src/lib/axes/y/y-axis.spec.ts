@@ -11,7 +11,7 @@ describe('the YAxis mixin', () => {
   let abstractClass: YAxisStub<number, QuantitativeTicks<number>>;
   const mockElementRef = {
     nativeElement: {
-      querySelector: jasmine.createSpy('querySelector'),
+      querySelector: vi.fn().mockName('querySelector'),
       style: {},
     },
   };
@@ -27,7 +27,7 @@ describe('the YAxis mixin', () => {
     abstractClass = TestBed.inject(YAxisStub);
     abstractClass.scales = {
       x: {
-        range: jasmine.createSpy().and.returnValue([30, 100]),
+        range: vi.fn().mockReturnValue([30, 100]),
       },
       y: 'scale',
     } as any;
@@ -38,7 +38,7 @@ describe('the YAxis mixin', () => {
 
   describe('setTranslate()', () => {
     beforeEach(() => {
-      spyOn(abstractClass, 'getTranslateDistance').and.returnValue(90);
+      vi.spyOn(abstractClass, 'getTranslateDistance').mockReturnValue(90);
       abstractClass.setTranslate();
     });
     it('calls getTranslateDistance once', () => {

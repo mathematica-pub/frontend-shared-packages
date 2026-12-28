@@ -2,7 +2,10 @@
 import { GeographiesAttributeDataLayer } from './attribute-data-layer';
 import { GeographiesAttributeDataLayerBuilder } from './attribute-data-layer-builder';
 
-type Datum = { value: number; state: string };
+type Datum = {
+  value: number;
+  state: string;
+};
 const data = [
   { value: 1, state: 'AL' },
   { value: 2, state: 'AK' },
@@ -13,10 +16,17 @@ const data = [
 ];
 function createLayer(): GeographiesAttributeDataLayer<
   Datum,
-  { name: string },
+  {
+    name: string;
+  },
   any
 > {
-  return new GeographiesAttributeDataLayerBuilder<Datum, { name: string }>()
+  return new GeographiesAttributeDataLayerBuilder<
+    Datum,
+    {
+      name: string;
+    }
+  >()
     .equalValueRangesBins((dimension) =>
       dimension.valueAccessor((d) => d.value).numBins(5)
     )
@@ -26,31 +36,47 @@ function createLayer(): GeographiesAttributeDataLayer<
 }
 
 describe('GeographiesAttributeDataLayer', () => {
-  let layer: GeographiesAttributeDataLayer<Datum, { name: string }, any>;
+  let layer: GeographiesAttributeDataLayer<
+    Datum,
+    {
+      name: string;
+    },
+    any
+  >;
 
   describe('initPropertiesFromData()', () => {
     beforeEach(() => {
       layer = createLayer();
-      spyOn(layer as any, 'getUniqueDatumsByGeoAccessor').and.returnValue(
+      vi.spyOn(layer as any, 'getUniqueDatumsByGeoAccessor').mockReturnValue(
         'uniqueValues' as any
       );
-      spyOn(layer.attributeDimension, 'setPropertiesFromData');
-      spyOn(layer.attributeDimension, 'getScale');
-      spyOn(layer as any, 'setAttributeDataMaps');
+      vi.spyOn(
+        layer.attributeDimension,
+        'setPropertiesFromData'
+      ).mockReturnValue(undefined);
+      vi.spyOn(layer.attributeDimension, 'getScale').mockReturnValue(undefined);
+      vi.spyOn(layer as any, 'setAttributeDataMaps').mockReturnValue(undefined);
       layer.initPropertiesFromData();
     });
     it('calls getUniqueDatumsByGeoAccessor once', () => {
-      expect(
-        (layer as any).getUniqueDatumsByGeoAccessor
-      ).toHaveBeenCalledOnceWith(data);
+      expect((layer as any).getUniqueDatumsByGeoAccessor).toHaveBeenCalledTimes(
+        1
+      );
+      expect((layer as any).getUniqueDatumsByGeoAccessor).toHaveBeenCalledWith(
+        data
+      );
     });
     it('calls setPropertiesFromData once', () => {
       expect(
         layer.attributeDimension.setPropertiesFromData
-      ).toHaveBeenCalledOnceWith('uniqueValues' as any);
+      ).toHaveBeenCalledTimes(1);
+      expect(
+        layer.attributeDimension.setPropertiesFromData
+      ).toHaveBeenCalledWith('uniqueValues' as any);
     });
     it('calls setAttributeDataMaps once', () => {
-      expect((layer as any).setAttributeDataMaps).toHaveBeenCalledOnceWith(
+      expect((layer as any).setAttributeDataMaps).toHaveBeenCalledTimes(1);
+      expect((layer as any).setAttributeDataMaps).toHaveBeenCalledWith(
         'uniqueValues' as any
       );
     });

@@ -7,7 +7,7 @@ describe('the OrdinalAxis mixin', () => {
   let abstractClass: OrdinalAxisStub<string>;
   const mockElementRef = {
     nativeElement: {
-      querySelector: jasmine.createSpy('querySelector'),
+      querySelector: vi.fn().mockName('querySelector'),
       style: {},
     },
   };

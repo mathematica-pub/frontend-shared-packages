@@ -19,9 +19,9 @@ describe('ContinuousLegendComponent', () => {
 
   describe('ngOnChanges', () => {
     beforeEach(() => {
-      spyOn(component, 'setValues');
-      spyOn(component, 'setColors');
-      spyOn(component, 'drawLinearGradient');
+      vi.spyOn(component, 'setValues').mockReturnValue(undefined);
+      vi.spyOn(component, 'setColors').mockReturnValue(undefined);
+      vi.spyOn(component, 'drawLinearGradient').mockReturnValue(undefined);
     });
 
     it('calls setValues once', () => {

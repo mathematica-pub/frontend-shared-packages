@@ -22,8 +22,8 @@ describe('MapLegendComponent', () => {
 
   describe('ngOnInit', () => {
     beforeEach(() => {
-      spyOn(component, 'setOrientation');
-      spyOn(component, 'setValuesSide');
+      vi.spyOn(component, 'setOrientation').mockReturnValue(undefined);
+      vi.spyOn(component, 'setValuesSide').mockReturnValue(undefined);
     });
     it('calls setOrientation once', () => {
       component.ngOnInit();
@@ -53,7 +53,7 @@ describe('MapLegendComponent', () => {
 
   describe('setValuesSide', () => {
     beforeEach(() => {
-      spyOn(console, 'warn');
+      vi.spyOn(console, 'warn').mockReturnValue(undefined);
     });
 
     describe('if orientation is horizontal', () => {

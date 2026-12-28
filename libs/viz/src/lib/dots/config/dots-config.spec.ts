@@ -1,3 +1,4 @@
+import type { MockInstance } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { NumberChartPositionDimension } from '../../data-dimensions/continuous-quantitative/number-chart-position/number-chart-position';
 import { NumberVisualValueDimension } from '../../data-dimensions/continuous-quantitative/number-visual-value/number-visual-value';
@@ -5,7 +6,12 @@ import { OrdinalVisualValueDimension } from '../../data-dimensions/ordinal/ordin
 import { VicDotsConfigBuilder } from './dots-builder';
 import { DotsConfig } from './dots-config';
 
-type Datum = { rain: number; snow: number; state: string; year: number };
+type Datum = {
+  rain: number;
+  snow: number;
+  state: string;
+  year: number;
+};
 const testData = [
   { rain: 50, snow: 2, state: 'AL', year: 2020 },
   { rain: 54, snow: 1, state: 'AL', year: 2021 },
@@ -40,8 +46,13 @@ describe('DotsConfig', () => {
 
   describe('init()', () => {
     beforeEach(() => {
-      spyOn(DotsConfig.prototype as any, 'setDimensionPropertiesFromData');
-      spyOn(DotsConfig.prototype as any, 'setValueIndices');
+      vi.spyOn(
+        DotsConfig.prototype as any,
+        'setDimensionPropertiesFromData'
+      ).mockReturnValue(undefined);
+      vi.spyOn(DotsConfig.prototype as any, 'setValueIndices').mockReturnValue(
+        undefined
+      );
       config = getNewConfig(testData);
     });
     it('calls setDimensionPropertiesFromData once', () => {
@@ -55,37 +66,42 @@ describe('DotsConfig', () => {
   });
 
   describe('setDimensionPropertiesFromData()', () => {
-    let numChartPositionSpy: jasmine.Spy;
+    let numChartPositionSpy: MockInstance;
     beforeEach(() => {
-      spyOn(DotsConfig.prototype as any, 'initPropertiesFromData');
-      numChartPositionSpy = spyOn(
-        NumberChartPositionDimension.prototype as any,
-        'setPropertiesFromData'
-      );
-      spyOn(
+      vi.spyOn(
+        DotsConfig.prototype as any,
+        'initPropertiesFromData'
+      ).mockReturnValue(undefined);
+      numChartPositionSpy = vi
+        .spyOn(
+          NumberChartPositionDimension.prototype as any,
+          'setPropertiesFromData'
+        )
+        .mockReturnValue(undefined);
+      vi.spyOn(
         NumberVisualValueDimension.prototype as any,
         'setPropertiesFromData'
-      );
-      spyOn(
+      ).mockReturnValue(undefined);
+      vi.spyOn(
         OrdinalVisualValueDimension.prototype as any,
         'setPropertiesFromData'
-      );
+      ).mockReturnValue(undefined);
       config = getNewConfig(testData);
       (config as any).setDimensionPropertiesFromData();
     });
     it('calls x.setPropertiesFromData and y.setPropertiesFromData once each', () => {
-      expect(numChartPositionSpy.calls.allArgs()).toEqual([
+      expect(vi.mocked(numChartPositionSpy).mock.calls).toEqual([
         [testData],
         [testData, false],
       ]);
     });
     it('calls fill.setPropertiesFromData once', () => {
-      expect(config.fill.setPropertiesFromData).toHaveBeenCalledOnceWith(
-        testData
-      );
+      expect(config.fill.setPropertiesFromData).toHaveBeenCalledTimes(1);
+      expect(config.fill.setPropertiesFromData).toHaveBeenCalledWith(testData);
     });
     it('calls radius.setPropertiesFromData once', () => {
-      expect(config.radius.setPropertiesFromData).toHaveBeenCalledOnceWith(
+      expect(config.radius.setPropertiesFromData).toHaveBeenCalledTimes(1);
+      expect(config.radius.setPropertiesFromData).toHaveBeenCalledWith(
         testData
       );
     });
@@ -93,7 +109,10 @@ describe('DotsConfig', () => {
 
   describe('setValueIndices()', () => {
     beforeEach(() => {
-      spyOn(DotsConfig.prototype as any, 'initPropertiesFromData');
+      vi.spyOn(
+        DotsConfig.prototype as any,
+        'initPropertiesFromData'
+      ).mockReturnValue(undefined);
     });
     it('returns the value indices of datums with unique ordinal values', () => {
       config = getNewConfig(testData);

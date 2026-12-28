@@ -4,6 +4,7 @@ import { of, tap } from 'rxjs';
 import { TestScheduler } from 'rxjs/testing';
 import { SortDirection, TableColumn } from './table-column';
 import { TableComponent } from './table.component';
+import { TableModule } from './table.module';
 
 describe('TableComponent', () => {
   let component: TableComponent<any>;
@@ -12,7 +13,7 @@ describe('TableComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [TableComponent],
+      imports: [TableModule],
     });
     fixture = TestBed.createComponent(TableComponent);
     testScheduler = new TestScheduler((actual, expected) => {
@@ -23,9 +24,9 @@ describe('TableComponent', () => {
 
   describe('ngOnInit', () => {
     beforeEach(() => {
-      spyOn(component, 'setTableData');
-      spyOn(component, 'setTableHeaders');
-      spyOn(component, 'validateRowHeaders');
+      vi.spyOn(component, 'setTableData').mockReturnValue(undefined);
+      vi.spyOn(component, 'setTableHeaders').mockReturnValue(undefined);
+      vi.spyOn(component, 'validateRowHeaders').mockReturnValue(undefined);
     });
     it('should call setTableData', () => {
       component.ngOnInit();
@@ -43,7 +44,7 @@ describe('TableComponent', () => {
 
   describe('sortTableByColumn', () => {
     it('should emit column', () => {
-      spyOn(component.sort, 'next');
+      vi.spyOn(component.sort, 'next').mockReturnValue(undefined);
       const column = { name: 'test', sort: SortDirection.asc };
       component.sortTableByColumn(column as any);
       expect(component.sort.next).toHaveBeenCalledWith(column as any);

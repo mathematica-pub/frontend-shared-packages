@@ -25,11 +25,11 @@ describe('LinesComponent', () => {
   describe('drawMarks()', () => {
     const duration = 50;
     beforeEach(() => {
-      spyOn(component, 'setLine');
-      spyOn(component, 'getTransitionDuration').and.returnValue(duration);
-      spyOn(component, 'drawLines');
-      spyOn(component, 'drawPointMarkers');
-      spyOn(component, 'drawLineLabels');
+      vi.spyOn(component, 'setLine').mockReturnValue(undefined);
+      vi.spyOn(component, 'getTransitionDuration').mockReturnValue(duration);
+      vi.spyOn(component, 'drawLines').mockReturnValue(undefined);
+      vi.spyOn(component, 'drawPointMarkers').mockReturnValue(undefined);
+      vi.spyOn(component, 'drawLineLabels').mockReturnValue(undefined);
       component.config = new VicLinesConfigBuilder()
         .data([])
         .xDate((dimension) => dimension.valueAccessor(() => null as any))
@@ -51,7 +51,8 @@ describe('LinesComponent', () => {
     });
     it('calls drawLines once and with the correct argument', () => {
       component.drawMarks();
-      expect(component.drawLines).toHaveBeenCalledOnceWith(duration);
+      expect(component.drawLines).toHaveBeenCalledTimes(1);
+      expect(component.drawLines).toHaveBeenCalledWith(duration);
     });
     it('calls drawPointMarkers once with the correct argument if config.pointMarkers is truthy', () => {
       component.config = new VicLinesConfigBuilder()
@@ -66,7 +67,8 @@ describe('LinesComponent', () => {
         .pointMarkers()
         .getConfig();
       component.drawMarks();
-      expect(component.drawPointMarkers).toHaveBeenCalledOnceWith(duration);
+      expect(component.drawPointMarkers).toHaveBeenCalledTimes(1);
+      expect(component.drawPointMarkers).toHaveBeenCalledWith(duration);
     });
     it('does not call drawPointMarkers once if config.pointMarkers is undefined', () => {
       component.drawMarks();

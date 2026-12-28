@@ -45,7 +45,7 @@ describe('TabsComponent', () => {
       const tabFixture =
         TestBed.createComponent<TabItemComponent<string>>(TabItemComponent);
       newTab = tabFixture.componentInstance;
-      spyOn(component, 'emitNewActiveTab');
+      vi.spyOn(component, 'emitNewActiveTab').mockReturnValue(undefined);
     });
     it('sets the activeTab to new tab if new tag is not activeTab', () => {
       component.selectTab(newTab);
@@ -57,7 +57,7 @@ describe('TabsComponent', () => {
     });
     it('does not call next on activeTab if new tab is activeTab', () => {
       component.service.activeTab.next(newTab);
-      spyOn(component.service.activeTab, 'next');
+      vi.spyOn(component.service.activeTab, 'next').mockReturnValue(undefined);
       component.selectTab(newTab);
       expect(component.service.activeTab.next).not.toHaveBeenCalled();
     });
@@ -68,7 +68,7 @@ describe('TabsComponent', () => {
     });
     it('does not activate or emit for a disabled tab', () => {
       newTab.isDisabled = true;
-      spyOn(component.service.activeTab, 'next');
+      vi.spyOn(component.service.activeTab, 'next').mockReturnValue(undefined);
 
       component.selectTab(newTab);
 
@@ -90,7 +90,7 @@ describe('TabsComponent', () => {
           },
         },
       } as any;
-      spyOn(component.tabChange, 'emit');
+      vi.spyOn(component.tabChange, 'emit').mockReturnValue(undefined);
     });
     it('calls emit on tabChange with labelComponent value if it exists', () => {
       newTab.value = 'value';

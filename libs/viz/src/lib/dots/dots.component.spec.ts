@@ -67,33 +67,31 @@ describe('DotsComponent', () => {
         y: [3, 4],
       } as any;
       component.chart = {
-        updateScales: jasmine.createSpy('updatesScales'),
+        updateScales: vi.fn().mockName('updatesScales'),
       } as any;
       component.config = getNewConfig(testData);
-      spyOn(component.config.x, 'getScaleFromRange').and.returnValue(
+      vi.spyOn(component.config.x, 'getScaleFromRange').mockReturnValue(
         'xScale' as any
       );
-      spyOn(component.config.y, 'getScaleFromRange').and.returnValue(
+      vi.spyOn(component.config.y, 'getScaleFromRange').mockReturnValue(
         'yScale' as any
       );
-      spyOn(component.config.fill, 'getScale').and.returnValue(
+      vi.spyOn(component.config.fill, 'getScale').mockReturnValue(
         'fillScale' as any
       );
-      spyOn(component.config.radius, 'getScale').and.returnValue(
+      vi.spyOn(component.config.radius, 'getScale').mockReturnValue(
         'radiusScale' as any
       );
     });
     it('calls x.getScaleFromRange once', () => {
       component.setChartScalesFromRanges(false);
-      expect(component.config.x.getScaleFromRange).toHaveBeenCalledOnceWith([
-        1, 2,
-      ]);
+      expect(component.config.x.getScaleFromRange).toHaveBeenCalledTimes(1);
+      expect(component.config.x.getScaleFromRange).toHaveBeenCalledWith([1, 2]);
     });
     it('calls y.getScaleFromRange once', () => {
       component.setChartScalesFromRanges(false);
-      expect(component.config.y.getScaleFromRange).toHaveBeenCalledOnceWith([
-        3, 4,
-      ]);
+      expect(component.config.y.getScaleFromRange).toHaveBeenCalledTimes(1);
+      expect(component.config.y.getScaleFromRange).toHaveBeenCalledWith([3, 4]);
     });
     it('calls fill.getScale once', () => {
       component.setChartScalesFromRanges(false);
@@ -113,7 +111,8 @@ describe('DotsComponent', () => {
     });
     it('calls chart.updateScales once', () => {
       component.setChartScalesFromRanges(false);
-      expect(component.chart.updateScales).toHaveBeenCalledOnceWith({
+      expect(component.chart.updateScales).toHaveBeenCalledTimes(1);
+      expect(component.chart.updateScales).toHaveBeenCalledWith({
         x: 'xScale' as any,
         y: 'yScale' as any,
         useTransition: false,
@@ -123,9 +122,9 @@ describe('DotsComponent', () => {
 
   describe('drawMarks', () => {
     beforeEach(() => {
-      spyOn(component, 'getTransitionDuration').and.returnValue(100);
-      spyOn(component, 'drawDots');
-      spyOn(component, 'updateDotElements');
+      vi.spyOn(component, 'getTransitionDuration').mockReturnValue(100);
+      vi.spyOn(component, 'drawDots').mockReturnValue(undefined);
+      vi.spyOn(component, 'updateDotElements').mockReturnValue(undefined);
     });
     it('calls getTransitionDuration once', () => {
       component.drawMarks();
@@ -133,7 +132,8 @@ describe('DotsComponent', () => {
     });
     it('calls drawDots once with the transitionDuration', () => {
       component.drawMarks();
-      expect(component.drawDots).toHaveBeenCalledOnceWith(100);
+      expect(component.drawDots).toHaveBeenCalledTimes(1);
+      expect(component.drawDots).toHaveBeenCalledWith(100);
     });
     it('calls updateDotElements once', () => {
       component.drawMarks();

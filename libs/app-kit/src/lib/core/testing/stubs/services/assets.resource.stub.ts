@@ -1,3 +1,3 @@
 export class AdkAssetsResourceStub {
-  getAsset = jasmine.createSpy('getAsset');
+  getAsset = vi.fn().mockName('getAsset');
 }

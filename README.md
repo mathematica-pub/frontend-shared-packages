@@ -46,7 +46,7 @@ Nx 24.
 npm run setup-repo         # install dependencies and commit hooks
 npm run start:demo-app     # serve the demo app (also start:my-work)
 npm run build:viz          # build a library (also build:ui, build:app-kit, build:demo-app)
-npm run test:viz           # Karma unit tests in watch mode (also test:ui, test:app-kit)
+npm run test:viz           # Vitest unit tests in watch mode (also test:ui, test:app-kit)
 npm run lint:viz           # lint a project (also lint:ui, lint:app-kit, lint:demo-app, lint:my-work)
 npm run cypress:component:viz  # Cypress component tests (also cypress:component:ui)
 ```

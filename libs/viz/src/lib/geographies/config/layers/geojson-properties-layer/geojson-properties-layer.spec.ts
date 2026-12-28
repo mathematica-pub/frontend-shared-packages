@@ -3,7 +3,9 @@ import { OrdinalVisualValueDimension } from '../../../../data-dimensions/ordinal
 import { GeographiesGeojsonPropertiesLayer } from './geojson-properties-layer';
 import { GeographiesGeojsonPropertiesLayerBuilder } from './geojson-properties-layer-builder';
 
-type FeatureProperties = { name: string };
+type FeatureProperties = {
+  name: string;
+};
 const features = [
   { name: 'Alabama' },
   { name: 'Alaska' },
@@ -12,7 +14,9 @@ const features = [
   { name: 'Colorado' },
 ];
 function createLayer(): GeographiesGeojsonPropertiesLayer<
-  { name: string },
+  {
+    name: string;
+  },
   any
 > {
   return new GeographiesGeojsonPropertiesLayerBuilder<FeatureProperties>()
@@ -22,20 +26,28 @@ function createLayer(): GeographiesGeojsonPropertiesLayer<
 }
 
 describe('GeographiesGeojsonPropertiesLayer', () => {
-  let layer: GeographiesGeojsonPropertiesLayer<{ name: string }, any>;
+  let layer: GeographiesGeojsonPropertiesLayer<
+    {
+      name: string;
+    },
+    any
+  >;
 
   describe('initPropertiesFromGeographies()', () => {
     beforeEach(() => {
-      spyOn(
+      vi.spyOn(
         OrdinalVisualValueDimension.prototype as any,
         'setPropertiesFromData'
-      );
+      ).mockReturnValue(undefined);
       layer = createLayer();
     });
     it('calls setPropertiesFromData once if fill dimension exists', () => {
-      expect(
-        (layer as any).fill.setPropertiesFromData
-      ).toHaveBeenCalledOnceWith(features);
+      expect((layer as any).fill.setPropertiesFromData).toHaveBeenCalledTimes(
+        1
+      );
+      expect((layer as any).fill.setPropertiesFromData).toHaveBeenCalledWith(
+        features
+      );
     });
   });
 });

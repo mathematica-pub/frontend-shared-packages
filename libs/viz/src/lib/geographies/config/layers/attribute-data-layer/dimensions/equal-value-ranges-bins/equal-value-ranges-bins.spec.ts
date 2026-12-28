@@ -16,13 +16,17 @@ describe('VicEqualValuesAttributeDataDimension', () => {
 
   describe('setPropertiesFromData', () => {
     beforeEach(() => {
-      spyOn(dimension as any, 'setDomain');
-      spyOn(dimension as any, 'setValidatedDomainAndNumBins');
-      spyOn(dimension as any, 'setRange');
+      vi.spyOn(dimension as any, 'setDomain').mockReturnValue(undefined);
+      vi.spyOn(
+        dimension as any,
+        'setValidatedDomainAndNumBins'
+      ).mockReturnValue(undefined);
+      vi.spyOn(dimension as any, 'setRange').mockReturnValue(undefined);
     });
     it('calls setDomain once', () => {
       dimension.setPropertiesFromData([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      expect((dimension as any).setDomain).toHaveBeenCalledOnceWith([
+      expect((dimension as any).setDomain).toHaveBeenCalledTimes(1);
+      expect((dimension as any).setDomain).toHaveBeenCalledWith([
         1, 2, 3, 4, 5, 6, 7, 8, 9,
       ]);
     });

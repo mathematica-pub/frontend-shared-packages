@@ -1,16 +1,16 @@
+import type { Mock } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { SimpleChange } from '@angular/core';
 import { NgOnChangesUtilities } from './ng-on-changes';
 
 describe('ngInputObjectChangedNotFirstTime()', () => {
-  let ngInputObjectChanged: jasmine.Spy;
+  let ngInputObjectChanged: Mock;
   let changes: any;
   let inputName: string;
   beforeEach(() => {
-    ngInputObjectChanged = spyOn(
-      NgOnChangesUtilities,
-      'inputObjectChanged'
-    ).and.returnValue(true);
+    ngInputObjectChanged = vi
+      .spyOn(NgOnChangesUtilities, 'inputObjectChanged')
+      .mockReturnValue(true);
     inputName = 'test';
     changes = {
       [inputName]: {
@@ -32,7 +32,7 @@ describe('ngInputObjectChangedNotFirstTime()', () => {
       });
 
       it('returns false if objectOnNgChanges returns false', () => {
-        ngInputObjectChanged.and.returnValue(false);
+        ngInputObjectChanged.mockReturnValue(false);
         const result = NgOnChangesUtilities.inputObjectChangedNotFirstTime(
           changes,
           inputName

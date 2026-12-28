@@ -2,7 +2,11 @@
 import { VicStackedBarsConfigBuilder } from './stacked-bars-builder';
 import { StackedBarsConfig } from './stacked-bars-config';
 
-type Datum = { country: string; value: number; category: string };
+type Datum = {
+  country: string;
+  value: number;
+  category: string;
+};
 const data = [
   { country: 'Sweden', value: 1, category: 'a' },
   { country: 'Finland', value: 2, category: 'a' },
@@ -31,17 +35,26 @@ describe('StackedBarsConfig', () => {
 
   describe('initPropertiesFromData()', () => {
     beforeEach(() => {
-      spyOn(
+      vi.spyOn(
         StackedBarsConfig.prototype as any,
         'setDimensionPropertiesFromData'
-      );
-      spyOn(StackedBarsConfig.prototype as any, 'setValueIndices');
-      spyOn(StackedBarsConfig.prototype as any, 'setHasNegativeValues');
-      spyOn(StackedBarsConfig.prototype as any, 'constructStackedData');
-      spyOn(
+      ).mockReturnValue(undefined);
+      vi.spyOn(
+        StackedBarsConfig.prototype as any,
+        'setValueIndices'
+      ).mockReturnValue(undefined);
+      vi.spyOn(
+        StackedBarsConfig.prototype as any,
+        'setHasNegativeValues'
+      ).mockReturnValue(undefined);
+      vi.spyOn(
+        StackedBarsConfig.prototype as any,
+        'constructStackedData'
+      ).mockReturnValue(undefined);
+      vi.spyOn(
         StackedBarsConfig.prototype as any,
         'initQuantitativeDomainFromStack'
-      );
+      ).mockReturnValue(undefined);
       config = getNewConfig();
     });
     it('calls setDimensionPropertiesFromData once', () => {

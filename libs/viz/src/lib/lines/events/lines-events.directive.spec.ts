@@ -50,29 +50,29 @@ describe('LinesEventsDirective', () => {
   });
 
   it('should return true if pointer is inside show tooltip radius', () => {
-    spyOn(directive, 'getPointerDistanceFromPoint').and.returnValue(5);
-    expect(directive.pointerIsInsideShowTooltipRadius(0, 0, 0)).toBeTrue();
+    vi.spyOn(directive, 'getPointerDistanceFromPoint').mockReturnValue(5);
+    expect(directive.pointerIsInsideShowTooltipRadius(0, 0, 0)).toBe(true);
   });
 
   it('should return false if pointer is outside show tooltip radius', () => {
-    spyOn(directive, 'getPointerDistanceFromPoint').and.returnValue(15);
-    expect(directive.pointerIsInsideShowTooltipRadius(0, 0, 0)).toBeFalse();
+    vi.spyOn(directive, 'getPointerDistanceFromPoint').mockReturnValue(15);
+    expect(directive.pointerIsInsideShowTooltipRadius(0, 0, 0)).toBe(false);
   });
 
   it('should return true if pointer is in chart area', () => {
     directive.positionX = 50;
     directive.positionY = 50;
-    expect(directive.pointerIsInChartArea()).toBeTrue();
+    expect(directive.pointerIsInChartArea()).toBe(true);
   });
 
   it('should return false if pointer is outside chart area', () => {
     directive.positionX = -10;
     directive.positionY = 50;
-    expect(directive.pointerIsInChartArea()).toBeFalse();
+    expect(directive.pointerIsInChartArea()).toBe(false);
   });
 
   it('should emit interaction output', () => {
-    spyOn(directive.interactionOutput, 'emit');
+    vi.spyOn(directive.interactionOutput, 'emit').mockReturnValue(undefined);
     const output: any = {
       positionX: 1,
       positionY: 2,
@@ -86,7 +86,7 @@ describe('LinesEventsDirective', () => {
   });
 
   it('should call onEnter and run actions if allowed', () => {
-    const action: any = { initialize: jasmine.createSpy('init') };
+    const action: any = { initialize: vi.fn().mockName('init') };
     directive.hoverMoveActions = [action];
     (directive as any).isEventAllowed = () => true;
     directive.onEnter({} as PointerEvent, {} as Element);
@@ -96,43 +96,41 @@ describe('LinesEventsDirective', () => {
   it('should call onMove and callPointerEventActions if allowed and pointer is in chart area', () => {
     directive.hoverMoveActions = [];
     (directive as any).isEventAllowed = () => true;
-    spyOn(directive, 'setPositionsFromPointer');
+    vi.spyOn(directive, 'setPositionsFromPointer').mockReturnValue(undefined);
     directive.pointerIsInChartArea = () => true;
-    const callPointerEventActionsSpy = spyOn(
-      directive as any,
-      'callPointerEventActions'
-    );
+    const callPointerEventActionsSpy = vi
+      .spyOn(directive as any, 'callPointerEventActions')
+      .mockReturnValue(undefined);
     directive.onMove({} as PointerEvent, {} as Element);
     expect(directive.setPositionsFromPointer).toHaveBeenCalled();
     expect(callPointerEventActionsSpy).toHaveBeenCalled();
   });
 
   it('should call onLeave and run onEnd if actionActive', () => {
-    const action: any = { onEnd: jasmine.createSpy('onEnd') };
+    const action: any = { onEnd: vi.fn().mockName('onEnd') };
     directive.hoverMoveActions = [action];
     (directive as any).isEventAllowed = () => true;
     directive.actionActive = true;
     directive.onLeave({} as PointerEvent, {} as Element);
     expect(action.onEnd).toHaveBeenCalledWith(directive);
-    expect(directive.actionActive).toBeFalse();
+    expect(directive.actionActive).toBe(false);
   });
 
   it('should call onClick and callPointerEventActions if allowed and pointer is in chart area', () => {
     directive.clickActions = [];
     (directive as any).isEventAllowed = () => true;
-    spyOn(directive, 'setPositionsFromPointer');
+    vi.spyOn(directive, 'setPositionsFromPointer').mockReturnValue(undefined);
     directive.pointerIsInChartArea = () => true;
-    const callPointerEventActionsSpy = spyOn(
-      directive as any,
-      'callPointerEventActions'
-    );
+    const callPointerEventActionsSpy = vi
+      .spyOn(directive as any, 'callPointerEventActions')
+      .mockReturnValue(undefined);
     directive.onClick({} as PointerEvent, {} as Element);
     expect(directive.setPositionsFromPointer).toHaveBeenCalled();
     expect(callPointerEventActionsSpy).toHaveBeenCalled();
   });
 
   it('should call onClickRemove and run onEnd for each clickAction', () => {
-    const action: any = { onEnd: jasmine.createSpy('onEnd') };
+    const action: any = { onEnd: vi.fn().mockName('onEnd') };
     directive.clickActions = [action];
     (directive as any).isEventAllowed = () => true;
     directive.onClickRemove();
@@ -140,8 +138,8 @@ describe('LinesEventsDirective', () => {
   });
 
   it('should call onInputEvent and run onStart/onEnd for each inputEventAction', () => {
-    const onStart = jasmine.createSpy('onStart');
-    const onEnd = jasmine.createSpy('onEnd');
+    const onStart = vi.fn().mockName('onStart');
+    const onEnd = vi.fn().mockName('onEnd');
     directive.inputEventActions = [{ onStart, onEnd }];
     (directive as any).isEventAllowed = () => true;
     directive.onInputEvent('value');

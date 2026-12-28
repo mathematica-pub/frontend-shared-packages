@@ -1,3 +1,4 @@
+import type { Mock, MockInstance } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ElementRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -10,7 +11,7 @@ describe('the QuantitativeAxis mixin', () => {
   let abstractClass: QuantitativeAxisStub<number>;
   const mockElementRef = {
     nativeElement: {
-      querySelector: jasmine.createSpy('querySelector'),
+      querySelector: vi.fn().mockName('querySelector'),
       style: {},
     },
   };
@@ -28,8 +29,13 @@ describe('the QuantitativeAxis mixin', () => {
 
   describe('setTicks', () => {
     beforeEach(() => {
-      spyOn(abstractClass as any, 'setSpecifiedTickValues');
-      spyOn(abstractClass as any, 'setUnspecifiedTickValues');
+      vi.spyOn(abstractClass as any, 'setSpecifiedTickValues').mockReturnValue(
+        undefined
+      );
+      vi.spyOn(
+        abstractClass as any,
+        'setUnspecifiedTickValues'
+      ).mockReturnValue(undefined);
     });
     describe('if tickValues exists on config', () => {
       it('calls setSpecifiedTickValues once with the correct value', () => {
@@ -39,7 +45,10 @@ describe('the QuantitativeAxis mixin', () => {
         (abstractClass as any).setTicks('.0f');
         expect(
           (abstractClass as any).setSpecifiedTickValues
-        ).toHaveBeenCalledOnceWith('.0f');
+        ).toHaveBeenCalledTimes(1);
+        expect(
+          (abstractClass as any).setSpecifiedTickValues
+        ).toHaveBeenCalledWith('.0f');
       });
     });
     describe('if tickValues does not exist on config', () => {
@@ -49,21 +58,24 @@ describe('the QuantitativeAxis mixin', () => {
         (abstractClass as any).setTicks('.0f');
         expect(
           (abstractClass as any).setUnspecifiedTickValues
-        ).toHaveBeenCalledOnceWith('.0f');
+        ).toHaveBeenCalledTimes(1);
+        expect(
+          (abstractClass as any).setUnspecifiedTickValues
+        ).toHaveBeenCalledWith('.0f');
       });
     });
   });
 
   describe('setSpecifiedTickValues', () => {
-    let tickValuesSpy: jasmine.Spy;
-    let tickFormatSpy: jasmine.Spy;
+    let tickValuesSpy: Mock;
+    let tickFormatSpy: Mock;
     const tickFormat = '%Y';
     beforeEach(() => {
-      spyOn(abstractClass as any, 'getValidTickValues').and.returnValue([
+      vi.spyOn(abstractClass as any, 'getValidTickValues').mockReturnValue([
         1, 2, 3,
       ]);
-      tickValuesSpy = jasmine.createSpy('tickValues');
-      tickFormatSpy = jasmine.createSpy('tickFormat');
+      tickValuesSpy = vi.fn().mockName('tickValues');
+      tickFormatSpy = vi.fn().mockName('tickFormat');
       abstractClass.axis = {
         tickValues: tickValuesSpy,
         tickFormat: tickFormatSpy,
@@ -76,7 +88,8 @@ describe('the QuantitativeAxis mixin', () => {
       );
     });
     it('calls tickValues on axis with the correct values', () => {
-      expect(tickValuesSpy).toHaveBeenCalledOnceWith([1, 2, 3]);
+      expect(tickValuesSpy).toHaveBeenCalledTimes(1);
+      expect(tickValuesSpy).toHaveBeenCalledWith([1, 2, 3]);
     });
     it('calls tickFormat on axis with the correct values', () => {
       expect(tickFormatSpy).toHaveBeenCalledTimes(1);
@@ -84,11 +97,11 @@ describe('the QuantitativeAxis mixin', () => {
   });
 
   describe('getValidTickValues', () => {
-    let domainSpy: jasmine.Spy;
+    let domainSpy: Mock;
     beforeEach(() => {
-      domainSpy = jasmine.createSpy('domain');
+      domainSpy = vi.fn().mockName('domain');
       abstractClass.scale = {
-        domain: domainSpy.and.returnValue([0, 5]),
+        domain: domainSpy.mockReturnValue([0, 5]),
       };
     });
     it('returns the original tickValues if all values are within the scale domain', () => {
@@ -108,15 +121,17 @@ describe('the QuantitativeAxis mixin', () => {
   });
 
   describe('setUnspecifiedTickValues', () => {
-    let ticksSpy: jasmine.Spy;
-    let tickFormatSpy: jasmine.Spy;
-    let domainSpy: jasmine.Spy;
+    let ticksSpy: Mock;
+    let tickFormatSpy: Mock;
+    let domainSpy: Mock;
     const tickFormat = '%Y';
     beforeEach(() => {
-      spyOn(abstractClass as any, 'getSuggestedNumTicks').and.returnValue(10);
-      ticksSpy = jasmine.createSpy('ticks');
-      tickFormatSpy = jasmine.createSpy('tickFormat');
-      domainSpy = jasmine.createSpy('domain');
+      vi.spyOn(abstractClass as any, 'getSuggestedNumTicks').mockReturnValue(
+        10
+      );
+      ticksSpy = vi.fn().mockName('ticks');
+      tickFormatSpy = vi.fn().mockName('tickFormat');
+      domainSpy = vi.fn().mockName('domain');
       abstractClass.axis = {
         ticks: ticksSpy,
         tickFormat: tickFormatSpy,
@@ -124,48 +139,50 @@ describe('the QuantitativeAxis mixin', () => {
       abstractClass.scale = {
         domain: domainSpy,
       };
-      domainSpy.and.returnValue([0, 5]);
+      domainSpy.mockReturnValue([0, 5]);
       (abstractClass as any).setUnspecifiedTickValues(tickFormat);
     });
     it('calls getSuggestedNumTicks once', () => {
-      expect(
-        (abstractClass as any).getSuggestedNumTicks
-      ).toHaveBeenCalledOnceWith(tickFormat);
+      expect((abstractClass as any).getSuggestedNumTicks).toHaveBeenCalledTimes(
+        1
+      );
+      expect((abstractClass as any).getSuggestedNumTicks).toHaveBeenCalledWith(
+        tickFormat
+      );
     });
     it('calls ticks on axis with the correct values', () => {
-      tickFormatSpy.calls.reset();
-      expect(ticksSpy).toHaveBeenCalledOnceWith(10);
+      tickFormatSpy.mockClear();
+      expect(ticksSpy).toHaveBeenCalledTimes(1);
+      expect(ticksSpy).toHaveBeenCalledWith(10);
     });
     it('calls tickFormat on axis with the correct values', () => {
-      ticksSpy.calls.reset();
+      ticksSpy.mockClear();
       expect(tickFormatSpy).toHaveBeenCalledTimes(1);
     });
   });
 
   describe('getSuggestedNumTicks', () => {
     let tickFormat: string | ((value: number | Date) => string);
-    let getNumTicksSpy: jasmine.Spy;
-    let domainSpy: jasmine.Spy;
-    let maxTicksFroDateFormatSpy: jasmine.Spy;
+    let getNumTicksSpy: MockInstance;
+    let domainSpy: Mock;
+    let maxTicksFroDateFormatSpy: MockInstance;
     beforeEach(() => {
-      getNumTicksSpy = spyOn(
-        abstractClass as any,
-        'getNumTicks'
-      ).and.returnValue(8);
-      maxTicksFroDateFormatSpy = spyOn(
-        abstractClass as any,
-        'getMaxTicksForDateFormat'
-      ).and.returnValue(null);
-      spyOn(
+      getNumTicksSpy = vi
+        .spyOn(abstractClass as any, 'getNumTicks')
+        .mockReturnValue(8);
+      maxTicksFroDateFormatSpy = vi
+        .spyOn(abstractClass as any, 'getMaxTicksForDateFormat')
+        .mockReturnValue(null);
+      vi.spyOn(
         abstractClass as any,
         'getValidNumTicksForNumberFormatString'
-      ).and.returnValue(10);
+      ).mockReturnValue(10);
       abstractClass.config = new VicXQuantitativeAxisConfigBuilder()
         .ticks((t) => t.count(1))
         .getConfig();
-      domainSpy = jasmine.createSpy('domain');
+      domainSpy = vi.fn().mockName('domain');
       abstractClass.scale = {
-        domain: domainSpy.and.returnValue([0, 10]),
+        domain: domainSpy.mockReturnValue([0, 10]),
       };
     });
     it('calls getNumTicks once', () => {
@@ -178,18 +195,21 @@ describe('the QuantitativeAxis mixin', () => {
       beforeEach(() => {
         tickFormat = '%Y';
         abstractClass.scale = {
-          domain: domainSpy.and.returnValue([
+          domain: domainSpy.mockReturnValue([
             new Date(2020, 0, 1),
             new Date(2021, 11, 31),
           ]),
         };
-        maxTicksFroDateFormatSpy.and.returnValue(5);
+        maxTicksFroDateFormatSpy.mockReturnValue(5);
       });
       it('calls getMaxTicksForDateFormat once with the correct value', () => {
         (abstractClass as any).getSuggestedNumTicks(tickFormat);
         expect(
           (abstractClass as any).getMaxTicksForDateFormat
-        ).toHaveBeenCalledOnceWith(tickFormat);
+        ).toHaveBeenCalledTimes(1);
+        expect(
+          (abstractClass as any).getMaxTicksForDateFormat
+        ).toHaveBeenCalledWith(tickFormat);
       });
       it('returns the result from getMaxTicksForDateFormat', () => {
         expect((abstractClass as any).getSuggestedNumTicks(tickFormat)).toEqual(
@@ -197,13 +217,13 @@ describe('the QuantitativeAxis mixin', () => {
         );
       });
       it('returns the result from getMaxTicksForDateFormat if it is less than the result from getNumTicks', () => {
-        getNumTicksSpy.and.returnValue(10);
+        getNumTicksSpy.mockReturnValue(10);
         expect((abstractClass as any).getSuggestedNumTicks(tickFormat)).toEqual(
           5
         );
       });
       it('returns the result from getNumTicks if getMaxTicksForDateFormat returns null', () => {
-        (abstractClass as any).getMaxTicksForDateFormat.and.returnValue(null);
+        (abstractClass as any).getMaxTicksForDateFormat.mockReturnValue(null);
         expect((abstractClass as any).getSuggestedNumTicks(tickFormat)).toEqual(
           8
         );
@@ -234,7 +254,10 @@ describe('the QuantitativeAxis mixin', () => {
         (abstractClass as any).getSuggestedNumTicks(tickFormat);
         expect(
           (abstractClass as any).getValidNumTicksForNumberFormatString
-        ).toHaveBeenCalledOnceWith(8, tickFormat);
+        ).toHaveBeenCalledTimes(1);
+        expect(
+          (abstractClass as any).getValidNumTicksForNumberFormatString
+        ).toHaveBeenCalledWith(8, tickFormat);
       });
       it('returns the result from getSuggestedNumTicksStringFormatter', () => {
         expect((abstractClass as any).getSuggestedNumTicks(tickFormat)).toEqual(
@@ -245,7 +268,7 @@ describe('the QuantitativeAxis mixin', () => {
 
     describe('if result from initNumTicks is not a number', () => {
       it('returns the result from initNumTicks', () => {
-        getNumTicksSpy.and.returnValue(timeMonth);
+        getNumTicksSpy.mockReturnValue(timeMonth);
         tickFormat = ',.0f';
         expect((abstractClass as any).getSuggestedNumTicks(tickFormat)).toEqual(
           timeMonth
@@ -270,19 +293,21 @@ describe('the QuantitativeAxis mixin', () => {
     it('returns the result from getSuggestedNumTicksFromChartDimension if config.numTicks does not exist', () => {
       abstractClass.config =
         new VicXQuantitativeAxisConfigBuilder().getConfig();
-      spyOn(abstractClass.config, 'getNumTicksBySpacing').and.returnValue(22);
+      vi.spyOn(abstractClass.config, 'getNumTicksBySpacing').mockReturnValue(
+        22
+      );
       expect((abstractClass as any).getNumTicks()).toEqual(22);
     });
   });
 
   describe('getValidNumTicksForNumberFormatString', () => {
-    let domainSpy: jasmine.Spy;
+    let domainSpy: Mock;
     beforeEach(() => {
-      domainSpy = jasmine.createSpy('domain');
+      domainSpy = vi.fn().mockName('domain');
     });
     it('returns the numTicks argument if numTicks is valid', () => {
       abstractClass.scale = {
-        domain: domainSpy.and.returnValue([0, 20]),
+        domain: domainSpy.mockReturnValue([0, 20]),
       };
       expect(
         (abstractClass as any).getValidNumTicksForNumberFormatString(10, ',.0f')
@@ -290,7 +315,7 @@ describe('the QuantitativeAxis mixin', () => {
     });
     it('returns 1 if the first possible tick is greater than the end of the domain', () => {
       abstractClass.scale = {
-        domain: domainSpy.and.returnValue([0, 0.5]),
+        domain: domainSpy.mockReturnValue([0, 0.5]),
       };
       expect(
         (abstractClass as any).getValidNumTicksForNumberFormatString(10, ',.0f')
@@ -298,7 +323,7 @@ describe('the QuantitativeAxis mixin', () => {
     });
     it('returns the correct value if formatter is for ints and numTicks is too big given domain max', () => {
       abstractClass.scale = {
-        domain: domainSpy.and.returnValue([0, 5]),
+        domain: domainSpy.mockReturnValue([0, 5]),
       };
       expect(
         (abstractClass as any).getValidNumTicksForNumberFormatString(10, ',.0f')
@@ -306,7 +331,7 @@ describe('the QuantitativeAxis mixin', () => {
     });
     it('returns the correct value if formatter makes decimals and numTicks is too big given domain max', () => {
       abstractClass.scale = {
-        domain: domainSpy.and.returnValue([0, 5]),
+        domain: domainSpy.mockReturnValue([0, 5]),
       };
       expect(
         (abstractClass as any).getValidNumTicksForNumberFormatString(
@@ -317,7 +342,7 @@ describe('the QuantitativeAxis mixin', () => {
     });
     it('returns the correct value if formatter makes percents and numTicks is too big given domain max', () => {
       abstractClass.scale = {
-        domain: domainSpy.and.returnValue([0, 5]),
+        domain: domainSpy.mockReturnValue([0, 5]),
       };
       expect(
         (abstractClass as any).getValidNumTicksForNumberFormatString(
@@ -329,12 +354,12 @@ describe('the QuantitativeAxis mixin', () => {
   });
 
   describe('getMaxTicksForDateFormat', () => {
-    let domainSpy: jasmine.Spy;
+    let domainSpy: Mock;
 
     beforeEach(() => {
-      domainSpy = jasmine.createSpy('domain');
+      domainSpy = vi.fn().mockName('domain');
       abstractClass.scale = {
-        domain: domainSpy.and.returnValue([
+        domain: domainSpy.mockReturnValue([
           new Date(Date.UTC(2020, 0, 1)),
           new Date(Date.UTC(2021, 11, 31)),
         ]),
@@ -376,7 +401,7 @@ describe('the QuantitativeAxis mixin', () => {
 
       it('handles partial quarter ranges correctly', () => {
         // Test with a domain that starts mid-year
-        domainSpy.and.returnValue([
+        domainSpy.mockReturnValue([
           new Date(Date.UTC(2020, 6, 1)),
           new Date(Date.UTC(2021, 2, 31)),
         ]);
@@ -474,7 +499,7 @@ describe('the QuantitativeAxis mixin', () => {
 
     describe('Edge cases', () => {
       it('handles same start and end dates', () => {
-        domainSpy.and.returnValue([
+        domainSpy.mockReturnValue([
           new Date(Date.UTC(2020, 5, 15)),
           new Date(Date.UTC(2020, 5, 15)),
         ]);
@@ -491,7 +516,7 @@ describe('the QuantitativeAxis mixin', () => {
       });
 
       it('handles single day difference', () => {
-        domainSpy.and.returnValue([
+        domainSpy.mockReturnValue([
           new Date(Date.UTC(2020, 5, 15)),
           new Date(Date.UTC(2020, 5, 16)),
         ]);
@@ -508,7 +533,7 @@ describe('the QuantitativeAxis mixin', () => {
       });
 
       it('handles cross-month boundaries', () => {
-        domainSpy.and.returnValue([
+        domainSpy.mockReturnValue([
           new Date(Date.UTC(2020, 0, 31)),
           new Date(Date.UTC(2020, 1, 1)),
         ]);
@@ -523,7 +548,7 @@ describe('the QuantitativeAxis mixin', () => {
 
       it('handles leap year correctly', () => {
         // Feb 28, 2020 to Mar 1, 2020 (leap year)
-        domainSpy.and.returnValue([
+        domainSpy.mockReturnValue([
           new Date(Date.UTC(2020, 1, 28)),
           new Date(Date.UTC(2020, 2, 1)),
         ]);

@@ -11,7 +11,7 @@
   },
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:ng-packagr",
+      "executor": "@angular/build:ng-packagr",
       "defaultConfiguration": "production",
       "outputs": ["{workspaceRoot}/dist/ui"],
       "options": {
@@ -39,13 +39,13 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@angular/build:unit-test",
       "options": {
-        "main": "libs/ui/src/test.ts",
         "tsConfig": "libs/ui/tsconfig.spec.json",
-        "karmaConfig": "libs/ui/karma.conf.js",
-        "browsers": "ChromeHeadlessNoSandbox",
-        "watch": false
+        "buildTarget": "ui:build:development",
+        "polyfills": ["zone.js"],
+        "watch": false,
+        "runnerConfig": true
       }
     },
     "lint": {

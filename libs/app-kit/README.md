@@ -28,7 +28,7 @@ After building your library with `ng build app-kit`, go to the dist folder `cd d
 
 ## Running unit tests
 
-Run `ng test app-kit` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `npx nx test app-kit` to execute the unit tests via [Vitest](https://vitest.dev).
 
 ## Further help
 

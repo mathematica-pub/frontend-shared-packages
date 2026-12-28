@@ -11,7 +11,7 @@
   },
   "targets": {
     "build": {
-      "executor": "@angular-devkit/build-angular:ng-packagr",
+      "executor": "@angular/build:ng-packagr",
       "defaultConfiguration": "production",
       "outputs": ["{workspaceRoot}/dist/viz"],
       "options": {
@@ -39,13 +39,13 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@angular/build:unit-test",
       "options": {
-        "main": "libs/viz/src/test.ts",
         "tsConfig": "libs/viz/tsconfig.spec.json",
-        "karmaConfig": "libs/viz/karma.conf.js",
-        "browsers": "ChromeHeadlessNoSandbox",
-        "watch": false
+        "buildTarget": "viz:build:development",
+        "polyfills": ["zone.js"],
+        "watch": false,
+        "runnerConfig": true
       }
     },
     "lint": {
