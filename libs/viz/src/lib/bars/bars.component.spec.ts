@@ -1,4 +1,4 @@
-import type { Mock } from 'vitest';
+import type { Mock, MockInstance } from 'vitest';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
@@ -199,8 +199,10 @@ describe('BarsComponent', () => {
   });
 
   describe('drawLabels() measurement reuse', () => {
-    let getBBoxSpy: jasmine.Spy;
+    let getBBoxSpy: MockInstance<SVGTextElement['getBBox']>;
     let labelText: string[];
+    let textPrototype: SVGTextElement;
+    let originalGetBBoxDescriptor: PropertyDescriptor | undefined;
 
     beforeEach(() => {
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -213,18 +215,43 @@ describe('BarsComponent', () => {
         .data([0, 1])
         .join('g') as any;
       labelText = ['1.0', '2.0'];
-      spyOn(component, 'getLabelText').and.callFake(
+      vi.spyOn(component, 'getLabelText').mockImplementation(
         (datum) => labelText[datum.index]
       );
-      spyOn(component, 'getLabelColor').and.returnValue('black');
-      spyOn(component, 'getLabelTextAnchor').and.returnValue('start');
-      spyOn(component, 'getLabelDominantBaseline').and.returnValue('central');
-      spyOn(component, 'getLabelX').and.returnValue(10);
-      spyOn(component, 'getLabelY').and.returnValue(20);
-      getBBoxSpy = spyOn(SVGTextElement.prototype, 'getBBox').and.returnValue({
+      vi.spyOn(component, 'getLabelColor').mockReturnValue('black');
+      vi.spyOn(component, 'getLabelTextAnchor').mockReturnValue('start');
+      vi.spyOn(component, 'getLabelDominantBaseline').mockReturnValue(
+        'central'
+      );
+      vi.spyOn(component, 'getLabelX').mockReturnValue(10);
+      vi.spyOn(component, 'getLabelY').mockReturnValue(20);
+      textPrototype = Object.getPrototypeOf(
+        document.createElementNS('http://www.w3.org/2000/svg', 'text')
+      ) as SVGTextElement;
+      originalGetBBoxDescriptor = Object.getOwnPropertyDescriptor(
+        textPrototype,
+        'getBBox'
+      );
+      Object.defineProperty(textPrototype, 'getBBox', {
+        configurable: true,
+        value: () => ({ width: 12, height: 8 }),
+      });
+      getBBoxSpy = vi.spyOn(textPrototype, 'getBBox').mockReturnValue({
         width: 12,
         height: 8,
       } as DOMRect);
+    });
+
+    afterEach(() => {
+      if (originalGetBBoxDescriptor) {
+        Object.defineProperty(
+          textPrototype,
+          'getBBox',
+          originalGetBBoxDescriptor
+        );
+      } else {
+        Reflect.deleteProperty(textPrototype, 'getBBox');
+      }
     });
 
     it('measures each visible label on its cold render', () => {
@@ -254,9 +281,9 @@ describe('BarsComponent', () => {
       const cache = (component as any).labelMeasurements;
       const label = component.barGroups.select('text').node();
       const measurement = cache.get(label);
-      expect(cache).toEqual(jasmine.any(WeakMap));
-      expect(measurement.renderedText).toEqual(jasmine.any(String));
-      expect(Number.isInteger(measurement.fontGeneration)).toBeTrue();
+      expect(cache).toEqual(expect.any(WeakMap));
+      expect(measurement.renderedText).toEqual(expect.any(String));
+      expect(Number.isInteger(measurement.fontGeneration)).toBe(true);
       expect(measurement.fontGeneration).toBeGreaterThanOrEqual(0);
       expect(measurement.width).toBeGreaterThanOrEqual(0);
       expect(measurement.height).toBeGreaterThanOrEqual(0);

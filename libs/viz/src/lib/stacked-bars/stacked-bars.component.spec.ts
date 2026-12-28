@@ -26,14 +26,17 @@ describe('StackedBarsComponent', () => {
   describe('label rendering compatibility', () => {
     it('routes configured labels through the inherited drawLabels method', () => {
       component.config = { labels: { display: true } } as any;
-      spyOn(component, 'getTransitionDuration').and.returnValue(0);
-      spyOn(component, 'drawBars');
-      spyOn(component, 'drawLabels');
-      spyOn(component, 'updateBarElements');
+      vi.spyOn(component, 'getTransitionDuration').mockReturnValue(0);
+      vi.spyOn(component, 'drawBars').mockImplementation(() => undefined);
+      vi.spyOn(component, 'drawLabels').mockImplementation(() => undefined);
+      vi.spyOn(component, 'updateBarElements').mockImplementation(
+        () => undefined
+      );
 
       component.drawMarks();
 
-      expect(component.drawLabels).toHaveBeenCalledOnceWith(0);
+      expect(component.drawLabels).toHaveBeenCalledTimes(1);
+      expect(component.drawLabels).toHaveBeenCalledWith(0);
     });
 
     it('does not populate the barGroups selection required by drawLabels', () => {
